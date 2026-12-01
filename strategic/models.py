@@ -2291,6 +2291,87 @@ class OKRKeyResult(models.Model):
     def __str__(self):
         return f"{self.code} — {self.title[:60]}"
 
+    # ---- شاخص‌های KR (چندشاخصی). فیلدهای operational_kpi/company_kpi/lower_is_better
+    # آینه‌ی «شاخص اول» هستند تا کارنامه، چاپ و ... مثل قبل کار کنند (sync_legacy).
+    @property
+    def links(self):
+        return list(self.kpi_links.all())
+
+    @property
+    def kpi(self):
+        ls = self.links
+        if ls:
+            return ls[0].kpi
+        return self.operational_kpi or self.company_kpi
+
+    @property
+    def kpi_code(self):
+        ls = [l.kpi_code for l in self.links if l.kpi]
+        if ls:
+            return "، ".join(ls)
+        k = self.operational_kpi or self.company_kpi
+        return k.code if k else ""
+
+    @property
+    def kpi_title(self):
+        ls = [l.kpi_title for l in self.links if l.kpi]
+        if ls:
+            return " + ".join(ls)
+        return self.operational_kpi.title if self.operational_kpi_id else (self.company_kpi.name if self.company_kpi_id else "")
+
+    @property
+    def target(self):
+        ls = [l for l in self.links if l.kpi]
+        return ls[0].target if len(ls) == 1 else None
+
+    @property
+    def actual(self):
+        ls = [l for l in self.links if l.kpi]
+        return ls[0].actual if len(ls) == 1 else None
+
+    @property
+    def pct(self):
+        """درصد تحقق = میانگین وزنی درصد تحقق شاخص‌های KR (شاخص بدون داده یا وزن صفر کنار می‌رود)."""
+        s = w = 0
+        for l in self.links:
+            p = l.pct
+            if p is not None and l.weight > 0:
+                s += p * l.weight
+                w += l.weight
+        return round(s / w) if w else None
+
+    def sync_legacy(self):
+        """فیلدهای قدیمی را با شاخص اول هم‌گام می‌کند."""
+        ls = self.links
+        first = ls[0] if ls else None
+        self.operational_kpi_id = first.operational_kpi_id if first else None
+        self.company_kpi_id = first.company_kpi_id if first else None
+        self.lower_is_better = bool(first.lower_is_better) if first else False
+        OKRKeyResult.objects.filter(pk=self.pk).update(
+            operational_kpi=self.operational_kpi_id, company_kpi=self.company_kpi_id,
+            lower_is_better=self.lower_is_better)
+
+
+class OKRKeyResultKPI(models.Model):
+    """یک شاخص سیستم که به یک نتیجه کلیدی وصل است؛ با وزن و جهت (کمتر بهتر) مخصوص خودش."""
+
+    key_result = models.ForeignKey(OKRKeyResult, on_delete=models.CASCADE, related_name="kpi_links", verbose_name="نتیجه کلیدی")
+    operational_kpi = models.ForeignKey(
+        "OperationalKPI", null=True, blank=True, on_delete=models.CASCADE, related_name="okr_kr_links", verbose_name="شاخص عملیاتی")
+    company_kpi = models.ForeignKey(
+        "CompanyKPI", null=True, blank=True, on_delete=models.CASCADE, related_name="okr_kr_links", verbose_name="شاخص کلان")
+    lower_is_better = models.BooleanField(default=False, verbose_name="کمتر بهتر است (↓)")
+    weight = models.PositiveSmallIntegerField(default=100, verbose_name="وزن")
+    order = models.PositiveSmallIntegerField(default=0, verbose_name="ترتیب")
+
+    class Meta:
+        ordering = ["key_result", "order", "id"]
+        verbose_name = "شاخص نتیجه کلیدی"
+        verbose_name_plural = "شاخص‌های نتایج کلیدی"
+
+    def __str__(self):
+        return f"{self.key_result.code} ← {self.kpi_code}"
+
     @property
     def kpi(self):
         return self.operational_kpi or self.company_kpi
@@ -2302,8 +2383,7 @@ class OKRKeyResult(models.Model):
 
     @property
     def kpi_title(self):
-        k = self.operational_kpi.title if self.operational_kpi_id else (self.company_kpi.name if self.company_kpi_id else "")
-        return k
+        return self.operational_kpi.title if self.operational_kpi_id else (self.company_kpi.name if self.company_kpi_id else "")
 
     @property
     def target(self):
@@ -2317,7 +2397,7 @@ class OKRKeyResult(models.Model):
 
     @property
     def pct(self):
-        """درصد تحقق: هدف/عملکرد لحظه‌ای شاخص سیستم؛ بدون شاخص یا بدون عدد → None."""
+        """درصد تحقق: هدف/عملکرد لحظه‌ای شاخص؛ بدون شاخص یا بدون عدد → None."""
         t, a = self.target, self.actual
         if not self.kpi or t is None or a is None:
             return None

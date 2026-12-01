@@ -53,7 +53,7 @@
   #okr-page .o-opct{text-align:center;font-size:18px;font-weight:800;flex:none;}
   #okr-page .o-opct small{display:block;font-size:9.5px;font-weight:500;color:var(--o-muted);}
   #okr-page .o-krs{display:flex;flex-direction:column;gap:6px;overflow-x:auto;}
-  #okr-page .o-kr{display:grid;grid-template-columns:minmax(220px,1fr) 80px 90px 90px 62px 150px;gap:10px;align-items:center;padding:7px 10px;border:1px solid var(--o-border);border-radius:9px;font-size:11.5px;min-width:700px;}
+  #okr-page .o-kr{display:grid;grid-template-columns:minmax(220px,1fr) 90px 62px 150px;gap:10px;align-items:center;padding:7px 10px;border:1px solid var(--o-border);border-radius:9px;font-size:11.5px;min-width:700px;}
   #okr-page .o-kr.nk{background:var(--o-bad-soft);border-style:dashed;grid-template-columns:minmax(220px,1fr) 1fr;}
   #okr-page .o-kc{font-size:9.5px;font-weight:800;color:var(--o-brand);background:var(--o-brand-soft);border-radius:5px;padding:1px 6px;margin-inline-end:6px;white-space:nowrap;}
   #okr-page .o-num{text-align:center;font-weight:700;}
@@ -88,6 +88,29 @@
   #okr-page .kp-list div{font-size:11.5px;line-height:1.6;padding:6px 8px;border-radius:6px;cursor:pointer;}
   #okr-page .kp-list div:hover{background:#f3f4f6;}
   #okr-page .kp-list .none{color:#888;cursor:default;}
+  #okr-page .o-chm{background:var(--o-brand-soft);border-top:3px solid var(--o-brand);margin-top:6px}
+  #okr-page .o-lbl{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.5px;border-radius:5px;padding:1px 6px;margin:0 0 0 9px;vertical-align:middle;direction:ltr;color:#fff;line-height:1.6}
+  #okr-page .o-lbl.obj{background:var(--o-brand)} #okr-page .o-lbl.kr{background:#C97A2B}
+  #okr-page .o-kr.has{cursor:pointer} #okr-page .o-kr.has:hover{background:var(--o-brand-soft)}
+  #okr-page .o-kr.openk{border-color:var(--o-brand)}
+  #okr-page .o-nk{font-size:10.5px;font-weight:700;color:var(--o-brand);text-align:center;white-space:nowrap}
+  #okr-page .o-nk i{font-style:normal;display:inline-block;transition:transform .15s} #okr-page .o-kr.openk .o-nk i{transform:rotate(180deg)}
+  #okr-page .o-links{display:flex;flex-direction:column;gap:4px;margin:-1px 0 4px;padding-inline-start:26px;min-width:700px}
+  #okr-page .o-lk{display:grid;grid-template-columns:minmax(220px,1fr) 90px 90px 62px 150px;gap:10px;align-items:center;padding:6px 10px;border:1px solid var(--o-border);border-radius:8px;background:var(--o-brand-soft);font-size:11px}
+  #okr-page .o-lk .o-kc{background:#fff}
+  #okr-page .o-lo{font-size:10px;font-weight:800;color:var(--o-bad);margin-inline-start:4px}
+  #okr-page .o-ow{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:9px;color:var(--o-muted)}
+  #okr-page .o-ow .o-wi{width:48px}
+  #okr-page .kp-rows{display:flex;flex-direction:column;gap:4px;margin-bottom:6px}
+  #okr-page .kp-row{display:grid;grid-template-columns:1fr 60px auto 22px;gap:8px;align-items:center;background:var(--accent-soft,#FDF3E7);border:1px solid rgba(201,124,44,.35);border-radius:10px;padding:5px 8px;font-size:11px;font-weight:600}
+  #okr-page .kp-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #okr-page .kp-row input[type=number]{width:60px;padding:2px 4px;font-size:11px}
+  #okr-page .kp-row label{font-weight:500;font-size:10px;margin:0;white-space:nowrap}
+  #okr-page .kp-row button{border:none;background:rgba(0,0,0,.1);border-radius:50%;width:18px;height:18px;cursor:pointer;font-size:12px;line-height:1;padding:0}
+  #okr-page .kp-row button:hover{background:#B0413E;color:#fff}
+  #okr-page .trb{font:inherit;border:1px solid var(--o-border);background:#fff;border-radius:5px;padding:0 4px;cursor:pointer;line-height:1.5;margin-inline-end:6px}
+  #okr-page .trb:hover{border-color:var(--o-brand)}
+  .o-trm{position:fixed;inset:0;z-index:300}.o-trm[hidden]{display:none}
   #okr-page .kp-hint{font-size:10.5px;color:#777;line-height:1.7;margin:2px 0 8px;}
   #okr-page .o-md input[type=text],#okr-page .o-md input[type=number],#okr-page .o-md select,#okr-page .o-md textarea{width:100%;border:1px solid var(--o-border);border-radius:8px;padding:8px;font:inherit;font-size:12px;}
   #okr-page .o-md .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;}
@@ -132,6 +155,7 @@
 
   <div class="o-legend"><span style="--c:var(--o-green)">۹۰٪ و بالاتر</span><span style="--c:var(--o-warn)">۸۰ تا ۹۰٪</span><span style="--c:var(--o-bad)">کمتر از ۸۰٪</span><span style="--c:var(--o-none)">بدون داده</span></div>
 
+  <div class="o-trm noprint" id="trm" hidden><iframe id="trf" title="نمودار شاخص" style="width:100%;height:100%;border:0;background:transparent"></iframe></div>
   <div class="o-ov" id="ov"><div class="o-md" id="md"></div></div>
 </div>
 
@@ -147,11 +171,25 @@ const col=p=>p==null?'var(--o-none)':p>=90?'var(--o-green)':p>=80?'var(--o-warn)
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $=id=>document.getElementById(id);
 const pctTxt=p=>p==null?'—':fa(p)+'٪';
-function wavg(items){let s=0,w=0;items.forEach(([p,wt])=>{if(p!=null&&wt>0){s+=Math.min(p,100)*wt;w+=wt}});return w?Math.round(s/w):null}
+/* گردکردن مثل پایتون/کارنامه (نیم به نزدیک‌ترین زوج) تا عدد صفحه با کارنامه یکی باشد */
+const pyr=x=>{const f=Math.floor(x),d=x-f;return d===0.5?(f%2===0?f:f+1):Math.round(x)};
+function wavg(items){let s=0,w=0;items.forEach(([p,wt])=>{if(p!=null&&wt>0){s+=Math.min(p,100)*wt;w+=wt}});return w?pyr(s/w):null}
 const objPct=o=>wavg(o.krs.map(k=>[k.p,k.w]));
 const avg=a=>{a=a.filter(x=>x!=null);return a.length?Math.round(a.reduce((s,x)=>s+x,0)/a.length):null};
-const unitPct=u=>avg(u.objectives.map(objPct));
-const mgPct=m=>avg(m.objectives.map(objPct));
+/* میانگین اهداف یک مالک: اگر وزن همه‌ی اهداف ثبت شده باشد وزنی، وگرنه ساده (هدف بدون داده کنار می‌رود) */
+function ownerRaw(objs){
+ const useW=objs.length>0&&objs.every(o=>o.w!=null)&&objs.reduce((s,o)=>s+o.w,0)>0;
+ let s=0,t=0;objs.forEach(o=>{const p=objPct(o);if(p==null)return;const wt=useW?o.w:1;s+=p*wt;t+=wt});
+ return t?s/t:null}
+const ownerAvg=objs=>{const r=ownerRaw(objs);return r==null?null:pyr(r)};
+/* درصد کارت معاونت = میانگین درصد مدیریت‌های زیرمجموعه (فقط مدیریت‌های دارای هدف) با وزن مدیریت؛
+   اگر وزن همه‌ی آن‌ها ثبت نشده باشد میانگین ساده. اهداف خود معاونت در این عدد نقشی ندارند. */
+function unitPct(u){
+ const ms=u.managements.filter(m=>m.objectives.length>0);
+ const useW=ms.length>0&&ms.every(m=>m.w!=null)&&ms.reduce((s,m)=>s+m.w,0)>0;
+ let s=0,t=0;ms.forEach(m=>{const p=ownerRaw(m.objectives);if(p==null)return;const wt=useW?m.w:1;s+=p*wt;t+=wt});
+ return t?pyr(s/t):null}
+const mgPct=m=>ownerAvg(m.objectives);
 const allObjs=()=>[...D.company,...D.units.flatMap(u=>[...u.objectives,...u.managements.flatMap(m=>m.objectives)])];
 let sel={lvl:'company',u:null,m:null};
 try{const s=JSON.parse(sessionStorage.getItem('okr_sel')||'null');if(s){sel=s;
@@ -167,29 +205,45 @@ async function post(data){
 }
 function reload(){remember();location.reload()}
 
-function krHtml(k){
+let OPEN=new Set();try{OPEN=new Set(JSON.parse(sessionStorage.getItem('okr_open')||'[]'))}catch(e){}
+function saveOpen(){try{sessionStorage.setItem('okr_open',JSON.stringify([...OPEN]))}catch(e){}}
+function barHtml(p){const nd=p==null,w=nd?0:Math.min(p,100);
+ return `<div class="o-pb"><div class="o-bar"><i style="width:${w}%;background:${col(p)}"></i></div><b style="color:${col(p)}">${nd?'بدون داده':pctTxt(p)}</b></div>`}
+function linkHtml(l){
+ const wcell=CAN?`<input class="o-wi" type="number" min="0" max="100" value="${l.w}" data-lw="${l.id}" aria-label="وزن شاخص">`:fa(l.w);
+ return `<div class="o-lk"><div title="${esc(l.t)}">${l.tr?`<button type="button" class="trb" data-tr="${l.tr}" title="نمودار روند شاخص">&#128200;</button>`:''}<span class="o-kc">${esc(l.c)}</span>${esc(l.t)}${l.lo?'<span class="o-lo" title="کمتر بهتر است">↓</span>':''}</div>
+ <div class="o-num"><span class="lab">هدف ${l.kd==='macro'?'(کلان)':''}</span>${fa(l.tg)} <small>${esc(l.u||'')}</small></div>
+ <div class="o-num"><span class="lab">عملکرد</span>${fa(l.ac)}</div>
+ <div class="o-num"><span class="lab">وزن</span>${wcell}</div>${barHtml(l.p)}</div>`}
+function krHtml(k,i){
  const ed=CAN?`<span class="o-act"><button class="o-tb" data-ekr="${k.id}">ویرایش</button><button class="o-tb d" data-dkr="${k.id}">حذف</button></span>`:'';
- if(!k.k) return `<div class="o-kr nk"><div><span class="o-kc" style="background:var(--o-bad-soft);color:var(--o-bad)">${esc(k.c)}</span>${esc(k.t)}${ed}</div><div class="o-tag">شاخصی از فهرست سیستم انتخاب نشده است</div></div>`;
- const nd=k.p==null,w=nd?0:Math.min(k.p,100);
+ const lbl='<span class="o-lbl kr">KR-'+(i+1)+'</span>';
+ if(!k.ks.length) return `<div class="o-kr nk"><div>${lbl}${esc(k.t)}${ed}</div><div class="o-tag">شاخصی از فهرست سیستم انتخاب نشده است</div></div>`;
+ const op=OPEN.has(k.id);
  const wcell=CAN?`<input class="o-wi" type="number" min="0" max="100" value="${k.w}" data-w="${k.id}" aria-label="وزن">`:fa(k.w);
- return `<div class="o-kr"><div title="${esc(k.kt)}"><span class="o-kc">${esc(k.k)}</span>${esc(k.t)}${ed}</div>
- <div class="o-num"><span class="lab">${k.kd==='macro'?'کلان':'عملیاتی'}</span>${esc(k.u||'')}</div>
- <div class="o-num"><span class="lab">هدف</span>${fa(k.tg)}</div>
- <div class="o-num"><span class="lab">عملکرد</span>${fa(k.ac)}</div>
- <div class="o-num"><span class="lab">وزن</span>${wcell}</div>
- <div class="o-pb"><div class="o-bar"><i style="width:${w}%;background:${col(k.p)}"></i></div><b style="color:${col(k.p)}">${nd?'بدون داده':pctTxt(k.p)}</b></div></div>`;
+ return `<div class="o-kr has ${op?'openk':''}" data-tg="${k.id}"><div>${lbl}${esc(k.t)}${ed}</div>
+ <div class="o-nk">${fa(k.ks.length)} شاخص <i>▾</i></div>
+ <div class="o-num"><span class="lab">وزن</span>${wcell}</div>${barHtml(k.p)}</div>`
+ +(op?`<div class="o-links">${k.ks.map(linkHtml).join('')}</div>`:'');
 }
 function objHtml(o){
  const p=objPct(o);
- const par=o.p?`<span class="o-par">هدف بالادست ${esc(o.p)}${o.pt?': '+esc(o.pt.slice(0,55)):''}</span>`:'';
  const ed=CAN?`<span class="o-act"><button class="o-tb" data-eobj="${o.id}">ویرایش هدف</button><button class="o-tb d" data-dobj="${o.id}">حذف هدف</button></span>`:'';
- return `<div class="o-obj"><div class="o-oh"><div><div class="o-otitle">${esc(o.t)} ${ed}</div>${par}</div>
- <div class="o-opct" style="color:${col(p)}">${pctTxt(p)}<small>پیشرفت هدف</small></div></div>
- <div class="o-krs">${o.krs.map(krHtml).join('')}</div>${CAN?`<button class="o-add" data-akr="${o.id}">+ افزودن نتیجه کلیدی</button>`:''}</div>`;
+ const ow=CAN?`<div class="o-ow">وزن هدف<input class="o-wi" type="number" min="0" max="100" value="${o.w==null?'':o.w}" placeholder="برابر" data-ow="${o.id}" aria-label="وزن هدف"></div>`:(o.w!=null?`<div class="o-ow">وزن هدف<b>${fa(o.w)}</b></div>`:'');
+ return `<div class="o-obj"><div class="o-oh"><div><div class="o-otitle"><span class="o-lbl obj">OBJ</span>${esc(o.t)} ${ed}</div></div>
+ <div style="display:flex;gap:16px;align-items:flex-start">${ow}<div class="o-opct" style="color:${col(p)}">${pctTxt(p)}<small>پیشرفت هدف</small></div></div></div>
+ <div class="o-krs">${o.krs.map((k,i)=>krHtml(k,i)).join('')}</div>${CAN?`<button class="o-add" data-akr="${o.id}">+ افزودن نتیجه کلیدی</button>`:''}</div>`;
+}
+/* بخش یک مدیریت: عنوان + وزن + میانگین + اهدافش. inUnit=true در نمای معاونت (همه‌ی مدیریت‌ها زیر هم) */
+function mgBlock(m,u,inUnit){
+ const p=mgPct(m);
+ const wbox=CAN?`<div class="o-ow">وزن مدیریت در معاونت<input class="o-wi" type="number" min="0" max="100" value="${m.w==null?'':m.w}" placeholder="برابر" data-mw="${m.id}" aria-label="وزن مدیریت"></div>`:(m.w!=null?`<div class="o-ow">وزن مدیریت<b>${fa(m.w)}</b></div>`:'');
+ const head=`<div class="o-ch ${inUnit?'o-chm':''}"><div><div class="nm">${esc(m.name)} ${CAN?`<span class="o-act"><button class="o-tb" data-rnm="${m.id}">تغییر نام مدیریت</button></span>`:''}</div><div class="lv">${inUnit?'مدیریت':'سطح ۳ از ۳ · '+esc(u.name)} · ${fa(m.objectives.length)} هدف</div></div><div style="display:flex;gap:18px;align-items:flex-start">${wbox}<div class="avg" style="color:${col(p)}">میانگین ${pctTxt(p)}</div></div></div>`;
+ return head+m.objectives.map(objHtml).join('')+(CAN?`<div style="padding:14px 18px;border-top:1px solid var(--o-border)"><button class="o-add" data-aobj="management" data-mid="${m.id}">+ افزودن هدف</button></div>`:'');
 }
 function render(){
  const all=allObjs();
- const tp=avg(D.company.map(objPct));
+ const tp=ownerAvg(D.company);
  const nd=D.units.filter(u=>!u.ind).length,nm=D.units.reduce((s,u)=>s+u.managements.length,0);
  $('ceo').className='o-ceo'+(sel.lvl==='company'?' active':'');
  $('ceo').innerHTML='سطح شرکت<small>'+fa(nd)+' معاونت · '+fa(nm)+' مدیریت · پیشرفت کل '+pctTxt(tp)+'</small>';
@@ -208,11 +262,11 @@ function render(){
  if(sel.lvl==='company'){
   h=`<div class="o-ch"><div><div class="nm">اهداف و نتایج کلیدی شرکت</div><div class="lv">سطح ۱ از ۳ · ${fa(D.company.length)} هدف</div></div><div class="avg" style="color:${col(tp)}">میانگین ${pctTxt(tp)}</div></div>`+D.company.map(objHtml).join('')+add('company');
  }else if(sel.lvl==='unit'&&u){
-  const p=unitPct(u);
-  h=`<div class="o-ch"><div><div class="nm">${esc(u.name)}</div><div class="lv">سطح ۲ از ۳ · ${fa(u.objectives.length)} هدف</div></div><div class="avg" style="color:${col(p)}">میانگین ${pctTxt(p)}</div></div>`+u.objectives.map(objHtml).join('')+add('deputy');
+  const p=unitPct(u),nm=u.managements.length;
+  h=`<div class="o-ch"><div><div class="nm">${esc(u.name)}</div><div class="lv">سطح ۲ از ۳ · ${fa(nm)} مدیریت زیرمجموعه</div></div><div class="avg" style="color:${col(p)}">میانگین ${pctTxt(p)}</div></div>`
+   +(nm?u.managements.map(m=>mgBlock(m,u,true)).join(''):`<div style="padding:16px 18px;font-size:12px;color:var(--o-muted)">مدیریتی برای این معاونت ثبت نشده است.</div>`);
  }else if(sel.lvl==='mg'&&u&&u.managements[sel.m]){
-  const m=u.managements[sel.m],p=mgPct(m);
-  h=`<div class="o-ch"><div><div class="nm">${esc(m.name)} ${CAN?`<span class="o-act"><button class="o-tb" data-rnm="${m.id}">تغییر نام مدیریت</button></span>`:''}</div><div class="lv">سطح ۳ از ۳ · ${esc(u.name)} · ${fa(m.objectives.length)} هدف</div></div><div class="avg" style="color:${col(p)}">میانگین ${pctTxt(p)}</div></div>`+m.objectives.map(objHtml).join('')+add('management');
+  h=mgBlock(u.managements[sel.m],u,false);
  }
  $('card').innerHTML=h;
 }
@@ -220,49 +274,51 @@ function findKr(id){for(const o of allObjs())for(const k of o.krs)if(k.id==id)re
 function findObj(id){return allObjs().find(o=>o.id==id)}
 function modal(html){$('md').innerHTML=html;$('ov').classList.add('open')}
 function closeM(){$('ov').classList.remove('open')}
-function kpiPicker(cur){return '<input type="hidden" id="f_kpi" value="'+(cur||'')+'"><div id="f_kchip"></div><input type="text" id="f_ks" placeholder="جستجوی شاخص با کد یا عنوان..." autocomplete="off"><div class="kp-list" id="f_kl"></div>'}
+function kpiPicker(){return '<div class="kp-rows" id="f_rows"></div><input type="text" id="f_ks" placeholder="افزودن شاخص: جستجو با کد یا عنوان..." autocomplete="off"><div class="kp-list" id="f_kl"></div>'}
 function kpiTitleOnly(t){const i=t.indexOf(' — ');return i>=0?t.slice(i+3):t}
 function normS(t){return String(t||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/ي/g,'ی').replace(/ك/g,'ک').toLowerCase()}
-function initKpiPicker(autoFillTitle){
- const hid=$('f_kpi'),chip=$('f_kchip'),inp=$('f_ks'),list=$('f_kl');
- function showChip(){
-  chip.innerHTML='';
-  const k=KPIS.find(x=>x.id===hid.value);
-  if(!k){inp.style.display='';return}
-  chip.innerHTML='<div class="kp-chip"><span>'+esc(k.t)+'</span><button type="button" title="حذف شاخص">×</button></div>';
-  chip.querySelector('button').onclick=()=>{hid.value='';showChip()};
-  inp.style.display='none';
+/* لیست شاخص‌های KR در فرم: rows=[{kid,w,lo}] */
+function initKpiPicker(rows,onAdd){
+ const box=$('f_rows'),inp=$('f_ks'),list=$('f_kl');
+ function draw(){
+  box.innerHTML=rows.map((r,i)=>{const k=KPIS.find(x=>x.id===r.kid);
+   return `<div class="kp-row"><span title="${esc(k?k.t:r.kid)}">${esc(k?k.t:r.kid)}</span><input type="number" min="0" max="100" value="${r.w}" data-i="${i}" data-f="w" title="وزن شاخص"><label><input type="checkbox" data-i="${i}" data-f="lo" ${r.lo?'checked':''}> ↓ کمتر بهتر</label><button type="button" data-i="${i}" data-f="del" title="حذف شاخص">×</button></div>`}).join('');
  }
+ box.addEventListener('input',e=>{const t=e.target,i=+t.dataset.i;if(t.dataset.f==='w'){let v=parseFloat(t.value);rows[i].w=isNaN(v)?0:Math.max(0,Math.min(100,v))}});
+ box.addEventListener('change',e=>{const t=e.target;if(t.dataset.f==='lo')rows[+t.dataset.i].lo=t.checked});
+ box.addEventListener('click',e=>{const t=e.target.closest('[data-f=del]');if(t){rows.splice(+t.dataset.i,1);draw()}});
  function render(){
   const q=normS(inp.value).trim();
-  const items=KPIS.filter(k=>!q||normS(k.t).indexOf(q)!==-1).slice(0,80);
+  const used=new Set(rows.map(r=>r.kid));
+  const items=KPIS.filter(k=>!used.has(k.id)&&(!q||normS(k.t).indexOf(q)!==-1)).slice(0,80);
   list.innerHTML=items.length?'':'<div class="none">موردی پیدا نشد</div>';
   items.forEach(k=>{const d=document.createElement('div');d.textContent=k.t;
-   d.onmousedown=e=>{e.preventDefault();hid.value=k.id;inp.value='';list.classList.remove('open');showChip();autoFillTitle(k)};
+   d.onmousedown=e=>{e.preventDefault();rows.push({kid:k.id,w:100,lo:false});inp.value='';list.classList.remove('open');draw();onAdd(k,rows.length===1)};
    list.appendChild(d)});
   list.classList.add('open');
  }
  inp.addEventListener('input',render);inp.addEventListener('focus',render);
  inp.addEventListener('blur',()=>list.classList.remove('open'));
- showChip();
+ draw();
 }
 function krForm(title,k,onOk){
- modal(`<h3>${title}</h3><label>عنوان نتیجه کلیدی</label><input type="text" id="f_t" value="${esc(k.t||'')}">
- <label>شاخص سیستم (با تایپ جستجو کنید؛ عنوان شاخص به‌طور خودکار در کادر بالا می‌آید و قابل ویرایش است)</label>${kpiPicker(k.kid||'')}
- <label>وزن (۰ تا ۱۰۰)</label><input type="number" id="f_w" min="0" max="100" value="${k.w==null?100:k.w}">
- <label style="font-weight:500"><input type="checkbox" id="f_lo" ${k.lo?'checked':''}> کمتر بهتر است (↓)</label>
- <div class="kp-hint">فقط برای شاخص‌هایی تیک بزنید که عدد کمتر یعنی عملکرد بهتر (مثل نرخ برگشت، هزینه یا زمان تأخیر). در این حالت درصد تحقق = هدف ÷ عملکرد محاسبه می‌شود؛ در حالت عادی = عملکرد ÷ هدف.</div>
+ const rows=(k.ks||[]).map(l=>({kid:l.kid,w:l.w,lo:l.lo}));
+ modal(`<h3>${title}</h3><label>عنوان نتیجه کلیدی (KR)</label><input type="text" id="f_t" value="${esc(k.t||'')}">
+ <label>شاخص‌های سیستم (یک یا چند شاخص؛ برای هر شاخص وزن و جهت جدا تعیین کنید)</label>${kpiPicker()}
+ <label>وزن این KR در هدف (۰ تا ۱۰۰)</label><input type="number" id="f_w" min="0" max="100" value="${k.w==null?100:k.w}">
+ <div class="kp-hint">درصد تحقق KR = میانگین وزنی درصد تحقق شاخص‌هایش. «↓ کمتر بهتر» را فقط برای شاخصی تیک بزنید که عدد کمتر یعنی عملکرد بهتر (مثل نرخ برگشت یا زمان تأخیر)؛ درصد آن = هدف ÷ عملکرد حساب می‌شود، در حالت عادی عملکرد ÷ هدف.</div>
  <div class="row"><button class="cancel" id="f_c">انصراف</button><button class="go" id="f_ok">ذخیره</button></div>`);
- let lastAuto=null;
- let dirty=false;$('f_t').addEventListener('input',()=>{dirty=true});
- initKpiPicker(kp=>{const t=$('f_t'),nt=kpiTitleOnly(kp.t);if(!dirty||!t.value.trim()||t.value===lastAuto){t.value=nt;lastAuto=nt;dirty=false}});
+ let lastAuto=null,dirty=false;$('f_t').addEventListener('input',()=>{dirty=true});
+ initKpiPicker(rows,(kp,first)=>{const t=$('f_t'),nt=kpiTitleOnly(kp.t);if(first&&(!t.value.trim()||(!dirty&&t.value===lastAuto))){t.value=nt;lastAuto=nt;dirty=false}});
  $('f_c').onclick=closeM;
- $('f_ok').onclick=async()=>{if(await onOk({title:$('f_t').value,kpi:$('f_kpi').value,weight:$('f_w').value,lo:$('f_lo').checked}))reload()};
+ $('f_ok').onclick=async()=>{if(await onOk({title:$('f_t').value,kpis:rows,weight:$('f_w').value}))reload()};
 }
 function objForm(title,o,onOk,lab){
  modal(`<h3>${title}</h3><label>${lab||'عنوان هدف'}</label><textarea id="f_t" rows="3">${esc(o.t||'')}</textarea><div class="row"><button class="cancel" id="f_c">انصراف</button><button class="go" id="f_ok">ذخیره</button></div>`);
  $('f_c').onclick=closeM;$('f_ok').onclick=async()=>{if(await onOk($('f_t').value))reload()};
 }
+const TR_URL="{% url 'strategic:scorecard_kpi_chart' 999999 %}";
+window.addEventListener('message',e=>{if(e.data&&e.data.scKpiClose){$('trm').hidden=true;$('trf').src='about:blank'}});
 const PRINT_URL="{% url 'strategic:okr_print' %}";
 $('printAllBtn').onclick=()=>window.open(PRINT_URL+'?s=all','_blank');
 $('printBtn').onclick=()=>{let q='?s=company';const u=sel.lvl==='company'?null:D.units[sel.u];
@@ -278,20 +334,31 @@ $('chips').onclick=e=>{const a=e.target.closest('[data-addm]');if(a){const u=D.u
   objForm('مدیریت جدید زیر '+u.name,{t:''},async v=>post({action:'mgmt_add',unit:u.id,name:v}),'نام مدیریت');return}
   const b=e.target.closest('[data-m]');if(!b)return;sel.lvl='mg';sel.m=+b.dataset.m;remember();render()};
 $('ov').onclick=e=>{if(e.target===$('ov'))closeM()};
-$('card').addEventListener('change',async e=>{const i=e.target.closest('[data-w]');if(!i)return;
- let v=parseFloat(i.value);if(isNaN(v)||v<0)v=0;if(v>100)v=100;
- if(await post({action:'kr_update',id:+i.dataset.w,weight:v})){findKr(i.dataset.w).w=v;render()}});
+$('card').addEventListener('change',async e=>{
+ const clamp=v=>{v=parseFloat(v);if(isNaN(v)||v<0)v=0;return v>100?100:v};
+ let i=e.target.closest('[data-w]');
+ if(i){const v=clamp(i.value);if(await post({action:'kr_update',id:+i.dataset.w,weight:v})){findKr(i.dataset.w).w=v;render()}return}
+ i=e.target.closest('[data-lw]');
+ if(i){const v=clamp(i.value),id=+i.dataset.lw;if(await post({action:'link_weight',id,weight:v})){for(const o of allObjs())for(const k of o.krs)for(const l of k.ks)if(l.id===id)l.w=v;render()}return}
+ i=e.target.closest('[data-mw]');
+ if(i){const raw=i.value.trim(),v=raw===''?null:clamp(raw),mid=+i.dataset.mw;if(await post({action:'mgmt_weight',id:mid,weight:v})){for(const u of D.units)for(const m of u.managements)if(m.id===mid)m.w=v;render()}return}
+ i=e.target.closest('[data-ow]');
+ if(i){const raw=i.value.trim(),v=raw===''?null:clamp(raw),o=findObj(i.dataset.ow);if(await post({action:'obj_update',id:o.id,weight:v})){o.w=v;render()}}
+});
 $('card').addEventListener('click',async e=>{
+ const row=e.target.closest('[data-tg]');
+ if(row&&!e.target.closest('button,input,a')){const id=+row.dataset.tg;if(OPEN.has(id))OPEN.clear();else{OPEN.clear();OPEN.add(id)}saveOpen();render();return}
+ const tb=e.target.closest('[data-tr]');if(tb){$('trf').src=TR_URL.replace('999999',tb.dataset.tr);$('trm').hidden=false;return}
  const t=e.target.closest('button');if(!t)return;
- if(t.dataset.ekr){const k=findKr(t.dataset.ekr);krForm('ویرایش نتیجه کلیدی',k,d=>post({action:'kr_update',id:k.id,title:d.title,kpi:d.kpi,weight:d.weight,lo:d.lo}))}
+ if(t.dataset.ekr){const k=findKr(t.dataset.ekr);krForm('ویرایش نتیجه کلیدی',k,d=>post({action:'kr_update',id:k.id,title:d.title,kpis:d.kpis,weight:d.weight}))}
  else if(t.dataset.dkr){if(confirm('این نتیجه کلیدی حذف شود؟')&&await post({action:'kr_delete',id:+t.dataset.dkr}))reload()}
- else if(t.dataset.akr){const o=findObj(t.dataset.akr);krForm('نتیجه کلیدی جدید',{},d=>post({action:'kr_add',objective:o.id,title:d.title,kpi:d.kpi,weight:d.weight,lo:d.lo}))}
+ else if(t.dataset.akr){const o=findObj(t.dataset.akr);krForm('نتیجه کلیدی جدید',{},d=>post({action:'kr_add',objective:o.id,title:d.title,kpis:d.kpis,weight:d.weight}))}
  else if(t.dataset.eobj){const o=findObj(t.dataset.eobj);objForm('ویرایش هدف',o,v=>post({action:'obj_update',id:o.id,title:v}))}
  else if(t.dataset.dobj){if(confirm('این هدف با همه نتیجه‌های کلیدی‌اش حذف شود؟')&&await post({action:'obj_delete',id:+t.dataset.dobj}))reload()}
- else if(t.dataset.rnm){const u=D.units[sel.u],m=u.managements[sel.m];
+ else if(t.dataset.rnm){const mid=+t.dataset.rnm;let m=null;for(const x of D.units)for(const y of x.managements)if(y.id===mid)m=y;
   objForm('تغییر نام مدیریت',{t:m.name},v=>post({action:'mgmt_rename',id:m.id,name:v}),'نام جدید مدیریت (در استراتژی‌های وظیفه‌ای هم اعمال می‌شود)')}
  else if(t.dataset.aobj){const lvl=t.dataset.aobj,u=D.units[sel.u];
-  objForm('هدف جدید',{},v=>post({action:'obj_add',level:lvl,title:v,unit:u?u.id:null,mgmt_id:(lvl==='management'&&u&&u.managements[sel.m])?u.managements[sel.m].id:null}))}
+  objForm('هدف جدید',{},v=>post({action:'obj_add',level:lvl,title:v,unit:u?u.id:null,mgmt_id:lvl==='management'?+t.dataset.mid:null}))}
 });
 if(sel.lvl!=='company'&&(sel.u==null||!D.units[sel.u]))sel={lvl:'company',u:null,m:null};
 render();

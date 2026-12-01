@@ -9,12 +9,23 @@ PUBLIC_KEY_B64 = "p/ufAhon+HsTqL1I914cpoYv1tr2akdkHGrFIAeVanI="
 
 
 def get_machine_id():
-    result = subprocess.run(
-        ["wmic", "csproduct", "get", "UUID"],
-        capture_output=True, text=True
-    )
-    lines = [l.strip() for l in result.stdout.splitlines() if l.strip()]
-    return lines[1] if len(lines) > 1 else None
+    """UUID دستگاه؛ اول wmic، و اگر در ویندوز جدید (۱۱/سرور ۲۰۲۵) نبود PowerShell."""
+    def _run(cmd):
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=20,
+                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            return r.stdout
+        except Exception:
+            return ""
+
+    out = _run(["wmic", "csproduct", "get", "UUID"])
+    lines = [l.strip() for l in out.splitlines() if l.strip()]
+    if len(lines) > 1:
+        return lines[1]
+    out = _run(["powershell", "-NoProfile", "-Command",
+                "(Get-CimInstance Win32_ComputerSystemProduct).UUID"])
+    lines = [l.strip() for l in out.splitlines() if l.strip()]
+    return lines[0] if lines else None
 
 
 def check_license(filename="license.dat"):

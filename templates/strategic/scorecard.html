@@ -70,6 +70,10 @@ body{font-size:10px;line-height:1.4}
 th,td{padding:.12rem .3rem}.notes{margin:.5rem 0;padding:.3rem .6rem}.notes ul{margin:.1rem 0}
 .sig .box{height:2.6rem}.cap{margin:.2rem 0}
 }
+.tg{display:inline-block;font-size:.62em;font-weight:800;color:#fff;border-radius:.3rem;padding:0 .4rem;margin:0 0 0 .5rem;direction:ltr;vertical-align:middle;line-height:1.7}.tg.o{background:#1F4E78}.tg.k{background:#C97A2B}
+tr.ob:hover td{background:var(--soft)}.ocar{color:var(--acc);margin-left:.3rem}
+@media print{tr.kr,tr.det{display:none!important}.ocar{display:none}}
+tr.ob td{font-weight:700;background:var(--soft)}tr.kr td.kt{padding-right:1.6rem;font-weight:500}tr.kr td{font-size:.95em}
 .okr{cursor:pointer}.okr:hover td{background:var(--soft)}.cd{font-size:.85em;color:var(--mut)}.car{color:var(--acc)}
 .det>td{padding:.4rem .8rem;background:var(--soft)}table.in{min-width:0;background:var(--paper)}table.in th{font-size:.85em}
 .hint{color:var(--mut);font-size:.8rem;margin-right:.6rem}
@@ -132,10 +136,11 @@ tr.det table.in{background:var(--paper);border:1px solid var(--krl)}tr.det table
 {% if okr.warn %}<div class="warn noprint">جمع وزن‌های OKR ۱۰۰ نیست؛ وزن‌ها به‌نسبت نرمال شده‌اند. در صفحه OKR اصلاح کنید.</div>{% endif %}
 <div class="tw"><table class="okt"><tr><th>کد</th><th>هدف Objective</th><th>نتایج کلیدی</th><th>وزن</th><th>درصد تحقق</th></tr>
 {% for g in okr.groups %}{% if owner.kind == 'u' %}<tr class="gr"><td class="t" colspan="3"><b>{{ g.name }}</b> <span class="tag">{{ g.items|length|fanum }} هدف</span></td><td>{{ g.weight|fanum }}٪</td><td><span class="pill {{ g.cls }}">{% if g.pct is None %}—{% else %}{{ g.pct|fanum }}{% endif %}</span></td></tr>{% endif %}
-{% for o in g.items %}<tr class="okr" onclick="tg('k{{ forloop.parentloop.counter }}_{{ forloop.counter }}',this)"><td dir="ltr" class="cd">{{ o.code }}</td><td class="t"><span class="car noprint">◂</span> {{ o.title }}</td><td>{{ o.n_kr|fanum }}</td><td>{{ o.weight|fanum }}٪</td><td><span class="pill {{ o.cls }}">{% if o.pct is None %}—{% else %}{{ o.pct|fanum }}{% endif %}</span></td></tr>
-<tr class="det" id="k{{ forloop.parentloop.counter }}_{{ forloop.counter }}" hidden><td colspan="5"><table class="in"><tr><th>شاخص ارزیابی عملکرد (KPI)</th><th>کد شاخص</th><th>واحد</th><th>هدف (KR)</th><th>عملکرد</th><th>تحقق</th></tr>
-{% for k in o.krs %}<tr><td class="t">{% if k.trend_id %}<button type="button" class="trb" onclick="trOpen({{ k.trend_id }})" title="نمودار روند شاخص">&#128200;</button> {% endif %}{{ k.title }}</td><td dir="ltr" class="cd">{{ k.kpi|default:"—" }}</td><td>{{ k.unit|default:"—" }}</td><td>{{ k.target|fanum }}</td><td>{% if k.actual == "—" %}پایش نشده{% else %}{{ k.actual|fanum }}{% endif %}</td><td><span class="pill {{ k.cls }}">{% if k.pct is None %}—{% else %}{{ k.pct|fanum }}{% endif %}</span></td></tr>{% endfor %}
-</table></td></tr>{% endfor %}{% empty %}<tr><td colspan="5" class="t" style="color:var(--mut)">برای این واحد هدف OKR ثبت نشده است.</td></tr>{% endfor %}
+{% for o in g.items %}{% with oi=forloop.counter gi=forloop.parentloop.counter %}<tr class="ob"{% if o.krs %} onclick="to('o{{ gi }}_{{ oi }}',this)" style="cursor:pointer"{% endif %}><td dir="ltr" class="cd">{{ o.code }}</td><td class="t"><span class="ocar noprint">{% if o.krs %}◂{% endif %}</span><span class="tg o">OBJ</span>{{ o.title }}</td><td>{{ o.n_kr|fanum }}</td><td>{{ o.weight|fanum }}٪</td><td><span class="pill {{ o.cls }}">{% if o.pct is None %}—{% else %}{{ o.pct|fanum }}{% endif %}</span></td></tr>
+{% for k in o.krs %}<tr class="okr kr kro-{{ gi }}_{{ oi }}" hidden {% if k.ks %}onclick="tg('k{{ gi }}_{{ oi }}_{{ k.idx }}',this)"{% endif %}><td></td><td class="t kt"><span class="car noprint">{% if k.ks %}◂{% endif %}</span><span class="tg k">KR-{{ k.idx }}</span>{{ k.title }}</td><td>{{ k.ks|length|fanum }} شاخص</td><td>{{ k.weight|fanum }}٪</td><td><span class="pill {{ k.cls }}">{% if k.pct is None %}—{% else %}{{ k.pct|fanum }}{% endif %}</span></td></tr>
+{% if k.ks %}<tr class="det" id="k{{ gi }}_{{ oi }}_{{ k.idx }}" hidden><td colspan="5"><table class="in"><tr><th>شاخص ارزیابی عملکرد (KPI)</th><th>کد شاخص</th><th>واحد</th><th>وزن</th><th>هدف</th><th>عملکرد</th><th>تحقق</th></tr>
+{% for l in k.ks %}<tr><td class="t">{% if l.trend_id %}<button type="button" class="trb" onclick="trOpen({{ l.trend_id }})" title="نمودار روند شاخص">&#128200;</button> {% endif %}{{ l.title }}{% if l.lo %} <b title="کمتر بهتر است">↓</b>{% endif %}</td><td dir="ltr" class="cd">{{ l.code|default:"—" }}</td><td>{{ l.unit|default:"—" }}</td><td>{{ l.weight|fanum }}٪</td><td>{{ l.target|fanum }}</td><td>{% if l.actual == "—" %}پایش نشده{% else %}{{ l.actual|fanum }}{% endif %}</td><td><span class="pill {{ l.cls }}">{% if l.pct is None %}—{% else %}{{ l.pct|fanum }}{% endif %}</span></td></tr>{% endfor %}
+</table></td></tr>{% endif %}{% endfor %}{% endwith %}{% endfor %}{% empty %}<tr><td colspan="5" class="t" style="color:var(--mut)">برای این واحد هدف OKR ثبت نشده است.</td></tr>{% endfor %}
 <tr class="tot"><td class="t" colspan="3">جمع وزن اهداف</td><td>۱۰۰٪</td><td><span class="pill {% if okr.score is None %}n{% elif okr.score < 80 %}r{% elif okr.score < 90 %}y{% else %}g{% endif %}">{% if okr.score is None %}—{% else %}{{ okr.score|fanum }}{% endif %}</span></td></tr></table></div>
 {% if not pj_moved %}<span class="cap">وضعیت پروژه‌ها</span><div class="tw"><table><tr><th>عنوان پروژه</th><th>مدیر پروژه</th><th>برنامه‌ای ماه</th><th>واقعی ماه</th><th>درصد تحقق</th><th>واقعی ماه قبل</th><th>توضیحات</th></tr>
 {% for r in projects %}<tr><td class="t">{{ r.title }}</td><td>{{ r.manager|default:"—" }}</td><td>{{ r.plan|fanum }}</td><td>{{ r.actual|fanum }}</td><td><span class="pill {{ r.cls }}">{{ r.pct|fanum }}</span></td><td>{% if r.prev is None %}—{% else %}{{ r.prev|fanum }}{% endif %}</td><td>{{ r.note }}</td></tr>
@@ -171,6 +176,13 @@ tr.det table.in{background:var(--paper);border:1px solid var(--krl)}tr.det table
 <button type="button" onclick="document.getElementById('phm').hidden=true">انصراف</button></div></div>{% endif %}
 <div class="trm noprint" id="trm" hidden><iframe id="trf" title="نمودار شاخص" style="width:100%;height:100%;border:0;background:transparent"></iframe></div>
 <script>function phOpen(){document.getElementById('phm').hidden=false}
+function to(id,tr){var key=id.slice(1),rows=document.querySelectorAll('tr.kro-'+key);if(!rows.length)return;var open=rows[0].hidden;
+ /* هدف قبلی بسته شود: همه‌ی KRها و شاخص‌های باز بسته و فلش‌ها برگردانده شود */
+ document.querySelectorAll('tr.kr').forEach(function(r){r.hidden=true;r.classList.remove('open');var c=r.querySelector('.car');if(c&&c.textContent)c.textContent='◂'});
+ document.querySelectorAll('tr.det').forEach(function(d){d.hidden=true});
+ document.querySelectorAll('tr.ob.open').forEach(function(r){r.classList.remove('open')});
+ document.querySelectorAll('tr.ob .ocar').forEach(function(c){if(c.textContent)c.textContent='◂'});
+ if(open){rows.forEach(function(r){r.hidden=false});tr.classList.add('open');var c=tr.querySelector('.ocar');if(c)c.textContent='▾'}}
 function tg(id,tr){var e=document.getElementById(id),open=e&&e.hidden;
  document.querySelectorAll('tr.det').forEach(function(d){d.hidden=true});
  document.querySelectorAll('tr.okr .car').forEach(function(c){c.textContent='◂'});document.querySelectorAll('tr.okr.open').forEach(function(r){r.classList.remove('open')});

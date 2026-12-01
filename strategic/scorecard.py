@@ -147,6 +147,55 @@ def _norm_weights(vals):
 
 # ---------------------------------------------------------------- محاسبه
 
+def _shares(ws):
+    """وزن‌های خام → سهم درصدی (جمع ۱۰۰)؛ اگر جمع صفر باشد برابر."""
+    n = len(ws)
+    if not n:
+        return []
+    tot = float(sum(ws))
+    if tot <= 0:
+        return [round(100.0 / n)] * n
+    return [round(w * 100.0 / tot) for w in ws]
+
+
+def _kr_rows(krs):
+    """KRهای یک هدف همراه با شاخص‌هایشان (برای نمایش در کارنامه)."""
+    kshare = _shares([k.weight for k in krs])
+    rows = []
+    for i, (k, kw) in enumerate(zip(krs, kshare), 1):
+        ls = [l for l in k.links if l.kpi]
+        lshare = _shares([l.weight for l in ls])
+        rows.append({
+            "idx": i, "code": k.code, "title": k.title, "weight": kw, "pct": k.pct, "cls": _cls(k.pct),
+            "ks": [{
+                "code": l.kpi_code, "title": l.kpi_title, "unit": l.kpi.unit or "", "weight": lw, "lo": bool(l.lower_is_better),
+                "trend_id": l.operational_kpi_id or (l.company_kpi.source_operational_kpi_id if l.company_kpi_id else None),
+                "target": V._okr_fmt(l.target), "actual": V._okr_fmt(l.actual), "pct": l.pct, "cls": _cls(l.pct),
+            } for l, lw in zip(ls, lshare)],
+        })
+    return rows
+
+
+def _upgrade_old_okr(d):
+    """کارنامه‌های قبلاً نهایی‌شده (قالب قدیم: هر KR یک شاخص) را به قالب جدید تبدیل می‌کند."""
+    for g in (d.get("okr") or {}).get("groups", []):
+        for it in g.get("items", []):
+            krs = it.get("krs") or []
+            if krs and "ks" not in krs[0]:
+                new = []
+                for i, k in enumerate(krs, 1):
+                    new.append({
+                        "idx": i, "code": k.get("code", ""), "title": k.get("title", ""), "weight": round(100 / len(krs)),
+                        "pct": k.get("pct"), "cls": k.get("cls", "n"),
+                        "ks": ([{"code": k.get("kpi", ""), "title": k.get("title", ""), "unit": k.get("unit", ""), "weight": 100,
+                                 "lo": False, "trend_id": k.get("trend_id"), "target": k.get("target", "—"),
+                                 "actual": k.get("actual", "—"), "pct": k.get("pct"), "cls": k.get("cls", "n")}]
+                               if k.get("kpi") else []),
+                    })
+                it["krs"] = new
+    return d
+
+
 def _okr_part(owner, cfg):
     kind, obj = owner["kind"], owner["obj"]
     mgmts = [obj] if kind == "m" else list(obj.managements.order_by("order", "name"))
@@ -154,7 +203,7 @@ def _okr_part(owner, cfg):
     for m in mgmts:
         objs = list(
             OKRObjective.objects.filter(level="management", management_ref=m)
-            .prefetch_related("key_results__operational_kpi", "key_results__company_kpi")
+            .prefetch_related("key_results__kpi_links__operational_kpi", "key_results__kpi_links__company_kpi", "key_results__operational_kpi", "key_results__company_kpi")
             .order_by("order", "code")
         )
         if objs:
@@ -183,11 +232,7 @@ def _okr_part(owner, cfg):
             items.append({
                 "code": o.code, "title": o.title, "n_kr": len(krs), "weight": _num(w), "pct": pct,
                 "cls": _cls(pct),
-                "krs": [{
-                    "code": k.code, "title": k.title, "kpi": k.kpi_code or "",
-                    "trend_id": k.operational_kpi_id or (k.company_kpi.source_operational_kpi_id if k.company_kpi_id else None), "unit": (k.kpi.unit if k.kpi else ""),
-                    "target": V._okr_fmt(k.target), "actual": V._okr_fmt(k.actual), "pct": k.pct, "cls": _cls(k.pct),
-                } for k in krs],
+                "krs": _kr_rows(krs),
             })
         gp = round(gs / gws) if gws else None
         if gws:  # امتیاز کل = میانگین وزنی امتیاز مدیریت‌ها با وزن مدیریت (مدیریت بدون داده کنار می‌رود)
@@ -348,7 +393,7 @@ def _thaw(snap):
     d["gauge"] = mark_safe(d["gauge"])
     d["frozen"] = True
     d["final_at"] = snap.finalized_at
-    return d
+    return _upgrade_old_okr(d)
 
 
 def get_data(key, y, m, cfg):

@@ -5896,38 +5896,39 @@ def _executive_dashboard_data():
             p=None if pc is None else pc * 100, m=None, tr=None,
         )
 
+    def indicator(l):
+        """یک شاخص KR با هدف/عملکرد/درصد خودش، وزن و جهت (کمتر بهتر)."""
+        if l.operational_kpi:
+            d = op_kpi(l.operational_kpi)
+            d["kt"] = "ع"
+        else:
+            d = co_kpi(l.company_kpi)
+            d["kt"] = "ش"
+        d["t"], d["a"], d["p"] = l.target, l.actual, l.pct
+        d["w"], d["dn"] = l.weight, bool(l.lower_is_better)
+        return d
+
     def key_results(obj):
         res = []
-        for k in obj.key_results.select_related("operational_kpi", "company_kpi").order_by("order", "code"):
-            d = dict(c=k.code, t=_exec_fix(k.title), w=k.weight, dn=bool(k.lower_is_better))
-            # درصد تحقق دقیقاً همان منطق صفحه‌ی OKR است (OKRKeyResult.pct: هدف/عملکرد شاخص)
-            if k.operational_kpi:
-                d["k"] = op_kpi(k.operational_kpi)
-                d["kt"] = "ع"
-            elif k.company_kpi:
-                d["k"] = co_kpi(k.company_kpi)
-                d["kt"] = "ش"
-            if d.get("k"):
-                d["k"]["t"], d["k"]["a"], d["k"]["p"] = k.target, k.actual, k.pct
-            res.append(d)
+        for k in obj.key_results.prefetch_related("kpi_links__operational_kpi", "kpi_links__company_kpi").order_by("order", "code"):
+            # p = درصد KR دقیقاً همان منطق صفحه‌ی OKR (میانگین وزنی شاخص‌ها)؛ ks = شاخص‌های KR
+            res.append(dict(c=k.code, t=_exec_fix(k.title), w=k.weight, p=k.pct,
+                            ks=[indicator(l) for l in k.links if l.kpi]))
         return res
 
     def objectives(qs):
         return [
-            dict(c=o.code, t=_exec_fix(o.title), k=key_results(o), pc=(o.parent.code if o.parent else None))
-            for o in qs.select_related("parent").order_by("order", "code")
+            dict(c=o.code, t=_exec_fix(o.title), w=o.scorecard_weight, k=key_results(o))
+            for o in qs.order_by("order", "code")
         ]
 
     units = []
     for u in OrgUnit.objects.order_by("kind", "order"):
         groups = []
-        own = objectives(OKRObjective.objects.filter(org_unit=u, level="deputy"))
-        if own:
-            groups.append(dict(n="اهداف کلان واحدها" if u.kind == "ceo_direct" else "اهداف خود معاونت", o=own))
         for m in u.managements.order_by("order"):
             ob = objectives(OKRObjective.objects.filter(org_unit=u, level="management", management_ref=m))
             if ob:
-                groups.append(dict(n=_exec_fix(m.name), o=ob))
+                groups.append(dict(n=_exec_fix(m.name), w=m.scorecard_weight, o=ob))
         units.append(dict(n=u.name, g=groups, ind=(u.kind == "ceo_direct")))
 
     company = objectives(OKRObjective.objects.filter(level="company"))
@@ -6592,6 +6593,10 @@ def functional_strategy_import_cancel(request):
 
 # ---------------- اهداف و نتایج کلیدی (OKR) ----------------
 
+_OKR_PREFETCH = ("key_results__kpi_links__operational_kpi", "key_results__kpi_links__company_kpi",
+                 "key_results__operational_kpi", "key_results__company_kpi")
+
+
 @guest_gate('okr')
 def okr_page(request):
     """صفحه OKR — شرکت ← معاونت ← مدیریت. هدف/عملکرد هر نتیجه کلیدی همان لحظه از شاخص سیستم
@@ -6599,37 +6604,39 @@ def okr_page(request):
     from strategic.models import OKRObjective, OKRKeyResult
 
     objs = list(
-        OKRObjective.objects.select_related("org_unit", "parent")
-        .prefetch_related("key_results__operational_kpi", "key_results__company_kpi")
+        OKRObjective.objects.select_related("org_unit").filter(level__in=("company", "management"))
+        .prefetch_related(*_OKR_PREFETCH)
         .order_by("order", "code")
     )
 
+    def link_json(l):
+        k = l.kpi
+        macro = bool(l.company_kpi_id and not l.operational_kpi_id)
+        return {
+            "id": l.pk, "kid": (f"m{l.company_kpi_id}" if macro else f"o{l.operational_kpi_id}"),
+            "c": l.kpi_code, "t": l.kpi_title, "kd": "macro" if macro else "op",
+            "tr": l.operational_kpi_id or (l.company_kpi.source_operational_kpi_id if l.company_kpi_id else None),
+            "u": k.unit if k else "", "lo": l.lower_is_better, "w": l.weight,
+            "tg": l.target, "ac": l.actual, "p": l.pct,
+        }
+
     def kr_json(kr):
-        k = kr.kpi
         return {
             "id": kr.pk, "c": kr.code, "t": kr.title,
-            "k": kr.kpi_code or None, "kt": kr.kpi_title,
-            "kd": ("macro" if kr.company_kpi_id and not kr.operational_kpi_id else "op") if k else None,
-            "kid": (f"m{kr.company_kpi_id}" if kr.company_kpi_id and not kr.operational_kpi_id else (f"o{kr.operational_kpi_id}" if kr.operational_kpi_id else "")),
-            "u": k.unit if k else "", "lo": kr.lower_is_better,
-            "tg": kr.target, "ac": kr.actual, "p": kr.pct, "w": kr.weight,
+            "ks": [link_json(l) for l in kr.links if l.kpi],
+            "p": kr.pct, "w": kr.weight,
         }
 
     def obj_json(o):
-        par = o.parent
         return {
-            "id": o.pk, "c": o.code, "t": o.title,
-            "p": (par.code if par else (o.parent_text or None)),
-            "pt": (par.title if par else ""),
+            "id": o.pk, "c": o.code, "t": o.title, "w": o.scorecard_weight,
             "krs": [kr_json(kr) for kr in o.key_results.all()],
         }
 
     company = [obj_json(o) for o in objs if o.level == "company"]
     unit_objs, mgmt_objs = {}, {}
     for o in objs:
-        if o.level == "deputy" and o.org_unit_id:
-            unit_objs.setdefault(o.org_unit_id, []).append(obj_json(o))
-        elif o.level == "management" and o.org_unit_id:
+        if o.level == "management" and o.org_unit_id:  # اهداف سطح معاونت دیگر نمایش داده نمی‌شوند
             mgmt_objs.setdefault(o.management_ref_id, []).append(obj_json(o))
 
     from strategic.models import Management
@@ -6642,7 +6649,7 @@ def okr_page(request):
             "id": u.pk, "name": u.name, "ind": u.kind == "ceo_direct",
             "objectives": unit_objs.get(u.pk, []),
             "managements": [
-                {"id": m.pk, "name": m.name, "objectives": mgmt_objs.get(m.pk, [])}
+                {"id": m.pk, "name": m.name, "w": m.scorecard_weight, "objectives": mgmt_objs.get(m.pk, [])}
                 for m in mgmts_by_unit.get(u.pk, [])
             ],
         })
@@ -6678,18 +6685,31 @@ def okr_save(request):
 
     act = d.get("action")
 
-    def set_kpi(kr, kid):
-        kr.operational_kpi = kr.company_kpi = None
-        if kid and kid[0] == "o":
-            kr.operational_kpi = OperationalKPI.objects.filter(pk=kid[1:]).first()
-        elif kid and kid[0] == "m":
-            kr.company_kpi = CompanyKPI.objects.filter(pk=kid[1:]).first()
-
     def clean_w(v):
         try:
             return max(0, min(int(float(v)), 100))
         except (TypeError, ValueError):
             return 100
+
+    def set_links(kr, kpis):
+        """فهرست شاخص‌های KR را با فهرست تازه [{kid, w, lo}] جایگزین می‌کند."""
+        from strategic.models import OKRKeyResultKPI
+        kr.kpi_links.all().delete()
+        seen, n = set(), 0
+        for it in (kpis or []):
+            kid = str(it.get("kid") or "")
+            if not kid or kid in seen or kid[0] not in "om":
+                continue
+            seen.add(kid)
+            op = OperationalKPI.objects.filter(pk=kid[1:]).first() if kid[0] == "o" else None
+            co = CompanyKPI.objects.filter(pk=kid[1:]).first() if kid[0] == "m" else None
+            if not (op or co):
+                continue
+            n += 1
+            OKRKeyResultKPI.objects.create(
+                key_result=kr, operational_kpi=op, company_kpi=co,
+                lower_is_better=bool(it.get("lo")), weight=clean_w(it.get("w", 100)), order=n)
+        kr.sync_legacy()
 
     if act == "kr_update":
         kr = get_object_or_404(OKRKeyResult, pk=d.get("id"))
@@ -6697,29 +6717,38 @@ def okr_save(request):
             kr.weight = clean_w(d["weight"])
         if "title" in d and str(d["title"]).strip():
             kr.title = str(d["title"]).strip()[:500]
-        if "kpi" in d:
-            set_kpi(kr, d["kpi"])
-        if "lo" in d:
-            kr.lower_is_better = bool(d["lo"])
-        kr.save()
+        kr.save(update_fields=["weight", "title"])
+        if "kpis" in d:
+            set_links(kr, d["kpis"])
     elif act == "kr_add":
         o = get_object_or_404(OKRObjective, pk=d.get("objective"))
         title = str(d.get("title", "")).strip()
         if not title:
             return JsonResponse({"ok": False, "error": "عنوان لازم است."}, status=400)
         n = o.key_results.count() + 1
-        kr = OKRKeyResult(objective=o, code=f"{o.code}-K{n}", title=title[:500], weight=clean_w(d.get("weight", 100)),
-                          lower_is_better=bool(d.get("lo")), order=n)
-        set_kpi(kr, d.get("kpi"))
-        kr.save()
+        kr = OKRKeyResult.objects.create(objective=o, code=f"{o.code}-K{n}", title=title[:500],
+                                         weight=clean_w(d.get("weight", 100)), order=n)
+        set_links(kr, d.get("kpis"))
     elif act == "kr_delete":
         get_object_or_404(OKRKeyResult, pk=d.get("id")).delete()
+    elif act == "link_weight":
+        from strategic.models import OKRKeyResultKPI
+        l = get_object_or_404(OKRKeyResultKPI, pk=d.get("id"))
+        l.weight = clean_w(d.get("weight"))
+        l.save(update_fields=["weight"])
     elif act == "obj_update":
         o = get_object_or_404(OKRObjective, pk=d.get("id"))
+        fields = []
         title = str(d.get("title", "")).strip()
         if title:
             o.title = title[:500]
-            o.save(update_fields=["title"])
+            fields.append("title")
+        if "weight" in d:
+            w = d.get("weight")
+            o.scorecard_weight = None if w in (None, "") else clean_w(w)
+            fields.append("scorecard_weight")
+        if fields:
+            o.save(update_fields=fields)
     elif act == "obj_add":
         title = str(d.get("title", "")).strip()
         level = d.get("level")
@@ -6762,6 +6791,12 @@ def okr_save(request):
         mo = Management.resolve(unit.pk, nm)
         if Management.objects.filter(org_unit=unit).count() == before:
             return JsonResponse({"ok": False, "error": "این مدیریت از قبل هست."}, status=400)
+    elif act == "mgmt_weight":
+        from strategic.models import Management
+        mo = get_object_or_404(Management, pk=d.get("id"))
+        w = d.get("weight")
+        mo.scorecard_weight = None if w in (None, "") else clean_w(w)
+        mo.save(update_fields=["scorecard_weight"])
     elif act == "obj_delete":
         get_object_or_404(OKRObjective, pk=d.get("id")).delete()
     else:
@@ -6789,6 +6824,20 @@ def _okr_wavg(krs):
             s += min(p, 100) * kr.weight
             w += kr.weight
     return round(s / w) if w else None
+
+
+def _okr_obj_avg(pairs):
+    """pairs = [(درصد هدف یا None, وزن هدف یا None)] برای همه‌ی اهداف یک مالک (شرکت/معاونت/مدیریت).
+    اگر وزن همه‌ی اهداف ثبت شده و جمعشان > ۰ باشد میانگین وزنی، وگرنه میانگین ساده (اهداف بدون داده کنار می‌روند)."""
+    use_w = bool(pairs) and all(w is not None for _, w in pairs) and sum(w for _, w in pairs) > 0
+    s = t = 0.0
+    for p, w in pairs:
+        if p is None:
+            continue
+        wt = w if use_w else 1
+        s += p * wt
+        t += wt
+    return round(s / t) if t else None
 
 
 @login_required
@@ -6839,7 +6888,7 @@ def okr_print(request):
     mg = request.GET.get("m", "")
     objs = list(
         OKRObjective.objects.select_related("org_unit", "parent")
-        .prefetch_related("key_results__operational_kpi", "key_results__company_kpi")
+        .prefetch_related(*_OKR_PREFETCH)
         .order_by("org_unit__kind", "org_unit__order", "management", "order", "code")
     )
 
@@ -6847,8 +6896,12 @@ def okr_print(request):
         krs = list(o.key_results.all())
         par = o.parent
         return {
-            "o": o, "pct": _okr_wavg(krs), "par": (f"{par.code} — {par.title}" if par else o.parent_text),
-            "krs": [{"kr": k, "pct": k.pct, "tg": _okr_fmt(k.target), "ac": _okr_fmt(k.actual)} for k in krs],
+            "o": o, "pct": _okr_wavg(krs),
+            "w": o.scorecard_weight,
+            "krs": [{"kr": k, "pct": k.pct, "multi": len([l for l in k.links if l.kpi]) > 1,
+                     "tg": _okr_fmt(k.target), "ac": _okr_fmt(k.actual),
+                     "links": [{"l": l, "tg": _okr_fmt(l.target), "ac": _okr_fmt(l.actual)} for l in k.links if l.kpi]}
+                    for k in krs],
         }
 
     sections = []
@@ -6856,8 +6909,7 @@ def okr_print(request):
     def sec(title, sub, items):
         if not items:
             return
-        ps = [b["pct"] for b in items if b["pct"] is not None]
-        sections.append({"title": title, "sub": sub, "avg": round(sum(ps) / len(ps)) if ps else None, "items": items})
+        sections.append({"title": title, "sub": sub, "avg": _okr_obj_avg([(b["pct"], b["w"]) for b in items]), "items": items})
 
     def want_unit(o):
         return uid is None or str(o.org_unit_id) == str(uid)
@@ -6871,8 +6923,6 @@ def okr_print(request):
                 seen.add(o.org_unit_id)
                 units.append(o.org_unit)
         for u in units:
-            if scope in ("all", "unit"):
-                sec(u.name, "سطح معاونت", [block(o) for o in objs if o.level == "deputy" and o.org_unit_id == u.pk])
             names = sorted({o.management for o in objs if o.level == "management" and o.org_unit_id == u.pk})
             for n in names:
                 if scope == "mg" and mg and n != mg:

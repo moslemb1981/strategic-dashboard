@@ -1,0 +1,529 @@
+{
+ "version": 1,
+ "created": "2026-11-11T16:21:19",
+ "bu": {
+  "id": 6,
+  "name": "واسطه گری",
+  "archetype": "exclusive"
+ },
+ "themes": [
+  {
+   "name": "مدیریت عملیاتی",
+   "order": 1
+  },
+  {
+   "name": "مدیریت مشتری",
+   "order": 2
+  },
+  {
+   "name": "نوآوری",
+   "order": 3
+  },
+  {
+   "name": "مسئولیت‌های قانونی و اجتماعی",
+   "order": 4
+  },
+  {
+   "name": "سرمایه انسانی",
+   "order": 5
+  },
+  {
+   "name": "سرمایه اطلاعاتی",
+   "order": 6
+  },
+  {
+   "name": "سرمایه سازمانی",
+   "order": 7
+  }
+ ],
+ "objectives": [
+  {
+   "code": "C1",
+   "perspective": "customer",
+   "theme": "مدیریت مشتری",
+   "title": "اعتماد به واسطه‌ بی‌طرف",
+   "kpi": "",
+   "status": "on",
+   "order": 1,
+   "feeds": [
+    "F3",
+    "F5"
+   ],
+   "tows": 114,
+   "company_kpis": [],
+   "op_kpis": [],
+   "initiatives": [],
+   "risks": [],
+   "functional_strategies": [],
+   "strategic_kpis": []
+  },
+  {
+   "code": "F1",
+   "perspective": "financial",
+   "theme": "مدیریت عملیاتی",
+   "title": "سود عملیاتی واسطه‌گری",
+   "kpi": "",
+   "status": "on",
+   "order": 1,
+   "feeds": [],
+   "tows": null,
+   "company_kpis": [],
+   "op_kpis": [],
+   "initiatives": [],
+   "risks": [],
+   "functional_strategies": [],
+   "strategic_kpis": []
+  },
+  {
+   "code": "L1",
+   "perspective": "learning",
+   "theme": "سرمایه اطلاعاتی",
+   "title": "پلتفرم و داده‌ معاملات",
+   "kpi": "",
+   "status": "on",
+   "order": 1,
+   "feeds": [
+    "P1",
+    "P2",
+    "P4",
+    "P7"
+   ],
+   "tows": null,
+   "company_kpis": [],
+   "op_kpis": [],
+   "initiatives": [],
+   "risks": [],
+   "functional_strategies": [],
+   "strategic_kpis": []
+  },
+  {
+   "code": "P1",
+   "perspective": "process",
+   "theme": "مدیریت عملیاتی",
+   "title": "اعتبارسنجی طرفین معامله",
+   "kpi": "",
+   "status": "on",
+   "order": 1,
+   "feeds": [
+    "C1"
+   ],
+   "tows": 105,
+   "company_kpis": [],
+   "op_kpis": [],
+   "initiatives": [],
+   "risks": [],
+   "functional_strategies": [],
+   "strategic_kpis": []
+  },
+  {
+   "code": "C2",
+   "perspective": "customer",
+   "theme": "نوآوری",
+   "title": "تنوع قطعات (از جمله خودروهای از رده‌خارج)",
+   "kpi": "",
+   "status": "on",
+   "order": 2,
+   "feeds": [
+    "F3",
+    "F4"
+   ],
+   "tows": 108,
+   "company_kpis": [],
+   "op_kpis": [
+    [
+     "C-01-60",
+     100
+    ]
+   ],
+   "initiatives": [],
+   "risks": [],
+   "functional_strategies": [
+    126
+   ],
+   "strategic_kpis": []
+  },
+  {
+   "code": "F2",
+   "perspective": "financial",
+   "theme": "مدیریت عملیاتی",
+   "title": "بهره‌وری هزینه با زیرساخت موجود",
+   "kpi": "",
+   "status": "on",
+   "order": 2,
+   "feeds": [
+    "F1"
+   ],
+   "tows": 101,
+   "company_kpis": [],
+   "op_kpis": [],
+   "initiatives": [],
+   "risks": [],
+   "functional_strategies": [],
+   "strategic_kpis": []
+  },
+  {
+   "code": "L2",
+   "perspective": "learning",
+   "theme": "سرمایه انسانی",
+   "title": "دانش و مهارت واسطه‌گری و ریسک",
+   "kpi": "",
+   "status": "on",
+   "order": 2,
+   "feeds": [
+    "P1",
+    "P2",
+    "P6",
+    "P8"
+   ],
+   "tows": 106,
+   "company_kpis": [],
+   "op_kpis": [],
+   "initiatives": [],
+   "risks": [],
+   "functional_strategies": [],
+   "strategic_kpis": []
+  },
+  {
+   "code": "P2",
+   "perspective": "process",
+   "theme": "مسئولیت‌های قانونی و اجتماعی",
+   "title": "مدیریت ریسک تقلب",
+   "kpi": "",
+   "status": "on",
+   "order": 2,
+   "feeds": [
+    "C1",
+    "F5"
+   ],
+   "tows": 107,
+   "company_kpis": [],
+   "op_kpis": [],
+   "initiatives": [],
+   "risks": [],
+   "functional_strategies": [],
+   "strategic_kpis": []
+  },
+  {
+   "code": "C3",
+   "perspective": "customer",
+   "theme": "مدیریت مشتری",
+   "title": "امنیت تحویل و تسویه",
+   "kpi": "",
+   "status": "on",
+   "order": 3,
+   "feeds": [
+    "F3"
+   ],
+   "tows": 104,
+   "company_kpis": [],
+   "op_kpis": [],
+   "initiatives": [],
+   "risks": [],
+   "functional_strategies": [],
+   "strategic_kpis": []
+  },
+  {
+   "code": "F3",
+   "perspective": "financial",
+   "theme": "مدیریت مشتری",
+   "title": "رشد درآمد کارمزدی",
+   "kpi": "",
+   "status": "on",
+   "order": 3,
+   "feeds": [
+    "F1"
+   ],
+   "tows": 103,
+   "company_kpis": [
+    [
+     "I23",
+     100
+    ]
+   ],
+   "op_kpis": [
+    [
+     "C-01-33",
+     100
+    ]
+   ],
+   "initiatives": [],
+   "risks": [],
+   "functional_strategies": [],
+   "strategic_kpis": []
+  },
+  {
+   "code": "L3",
+   "perspective": "learning",
+   "theme": "سرمایه سازمانی",
+   "title": "شفافیت جایگاه و مسئولیت سازمانی",
+   "kpi": "",
+   "status": "on",
+   "order": 3,
+   "feeds": [
+    "P3",
+    "P5"
+   ],
+   "tows": 112,
+   "company_kpis": [],
+   "op_kpis": [],
+   "initiatives": [],
+   "risks": [],
+   "functional_strategies": [],
+   "strategic_kpis": []
+  },
+  {
+   "code": "P3",
+   "perspective": "process",
+   "theme": "مسئولیت‌های قانونی و اجتماعی",
+   "title": "چارچوب حقوقی مسئولیت معامله",
+   "kpi": "",
+   "status": "on",
+   "order": 3,
+   "feeds": [
+    "C1",
+    "F5"
+   ],
+   "tows": 109,
+   "company_kpis": [],
+   "op_kpis": [],
+   "initiatives": [],
+   "risks": [],
+   "functional_strategies": [],
+   "strategic_kpis": []
+  },
+  {
+   "code": "C4",
+   "perspective": "customer",
+   "theme": "مدیریت مشتری",
+   "title": "رشد فروشندگان رسمی",
+   "kpi": "",
+   "status": "on",
+   "order": 4,
+   "feeds": [
+    "F3",
+    "F4"
+   ],
+   "tows": null,
+   "company_kpis": [],
+   "op_kpis": [
+    [
+     "C-01-40",
+     100
+    ]
+   ],
+   "initiatives": [],
+   "risks": [],
+   "functional_strategies": [
+    125
+   ],
+   "strategic_kpis": []
+  },
+  {
+   "code": "F4",
+   "perspective": "financial",
+   "theme": "مدیریت مشتری",
+   "title": "پایداری درآمد در رکود",
+   "kpi": "",
+   "status": "on",
+   "order": 4,
+   "feeds": [
+    "F1"
+   ],
+   "tows": 111,
+   "company_kpis": [],
+   "op_kpis": [],
+   "initiatives": [],
+   "risks": [],
+   "functional_strategies": [],
+   "strategic_kpis": []
+  },
+  {
+   "code": "L4",
+   "perspective": "learning",
+   "theme": "سرمایه اطلاعاتی",
+   "title": "مدیریت دانش تجربه‌ عملیاتی",
+   "kpi": "",
+   "status": "on",
+   "order": 4,
+   "feeds": [
+    "P1",
+    "P9"
+   ],
+   "tows": 115,
+   "company_kpis": [],
+   "op_kpis": [],
+   "initiatives": [],
+   "risks": [],
+   "functional_strategies": [],
+   "strategic_kpis": []
+  },
+  {
+   "code": "P4",
+   "perspective": "process",
+   "theme": "مدیریت عملیاتی",
+   "title": "عملیات مالی و مالیاتی کارمزد",
+   "kpi": "",
+   "status": "on",
+   "order": 4,
+   "feeds": [
+    "F2"
+   ],
+   "tows": 110,
+   "company_kpis": [],
+   "op_kpis": [],
+   "initiatives": [],
+   "risks": [],
+   "functional_strategies": [
+    9
+   ],
+   "strategic_kpis": []
+  },
+  {
+   "code": "C5",
+   "perspective": "customer",
+   "theme": "مدیریت مشتری",
+   "title": "رشد و وفاداری خریداران",
+   "kpi": "",
+   "status": "on",
+   "order": 5,
+   "feeds": [
+    "F3"
+   ],
+   "tows": null,
+   "company_kpis": [],
+   "op_kpis": [
+    [
+     "C-01-61",
+     100
+    ]
+   ],
+   "initiatives": [],
+   "risks": [],
+   "functional_strategies": [
+    127
+   ],
+   "strategic_kpis": []
+  },
+  {
+   "code": "F5",
+   "perspective": "financial",
+   "theme": "مدیریت عملیاتی",
+   "title": "کاهش زیان تقلب و ریسک حقوقی",
+   "kpi": "",
+   "status": "on",
+   "order": 5,
+   "feeds": [
+    "F1"
+   ],
+   "tows": null,
+   "company_kpis": [],
+   "op_kpis": [],
+   "initiatives": [],
+   "risks": [],
+   "functional_strategies": [],
+   "strategic_kpis": []
+  },
+  {
+   "code": "P5",
+   "perspective": "process",
+   "theme": "مدیریت عملیاتی",
+   "title": "تحویل، بازرسی و مرجوعی در شبکه نمایندگی",
+   "kpi": "",
+   "status": "on",
+   "order": 5,
+   "feeds": [
+    "C3"
+   ],
+   "tows": null,
+   "company_kpis": [],
+   "op_kpis": [],
+   "initiatives": [],
+   "risks": [],
+   "functional_strategies": [],
+   "strategic_kpis": []
+  },
+  {
+   "code": "P6",
+   "perspective": "process",
+   "theme": "مدیریت مشتری",
+   "title": "جذب و رسمی‌سازی فروشندگان",
+   "kpi": "",
+   "status": "on",
+   "order": 6,
+   "feeds": [
+    "C4"
+   ],
+   "tows": 102,
+   "company_kpis": [],
+   "op_kpis": [],
+   "initiatives": [],
+   "risks": [],
+   "functional_strategies": [
+    125
+   ],
+   "strategic_kpis": []
+  },
+  {
+   "code": "P7",
+   "perspective": "process",
+   "theme": "مدیریت مشتری",
+   "title": "نگهداشت و تحلیل رفتار خریداران",
+   "kpi": "",
+   "status": "on",
+   "order": 7,
+   "feeds": [
+    "C5"
+   ],
+   "tows": null,
+   "company_kpis": [],
+   "op_kpis": [],
+   "initiatives": [],
+   "risks": [],
+   "functional_strategies": [
+    127
+   ],
+   "strategic_kpis": []
+  },
+  {
+   "code": "P8",
+   "perspective": "process",
+   "theme": "نوآوری",
+   "title": "توسعه تنوع اقلام و نیچ بازار",
+   "kpi": "",
+   "status": "on",
+   "order": 8,
+   "feeds": [
+    "C2"
+   ],
+   "tows": null,
+   "company_kpis": [],
+   "op_kpis": [],
+   "initiatives": [],
+   "risks": [],
+   "functional_strategies": [
+    126
+   ],
+   "strategic_kpis": []
+  },
+  {
+   "code": "P9",
+   "perspective": "process",
+   "theme": "نوآوری",
+   "title": "ورود مرحله‌ای و کنترل‌شده (Pilot)",
+   "kpi": "",
+   "status": "on",
+   "order": 9,
+   "feeds": [
+    "C1",
+    "F5"
+   ],
+   "tows": 113,
+   "company_kpis": [],
+   "op_kpis": [],
+   "initiatives": [],
+   "risks": [],
+   "functional_strategies": [],
+   "strategic_kpis": []
+  }
+ ]
+}

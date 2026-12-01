@@ -135,6 +135,14 @@ button.wi:hover{background:rgba(56,167,255,.12);border-color:rgba(56,167,255,.35
 .kr .v{font-size:.72rem;color:var(--tx3);text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
 .kr .v b{color:var(--tx);font-weight:700}
 .kr .pp{font-weight:800;font-size:.92rem;text-align:left;font-variant-numeric:tabular-nums}
+.kw{display:flex;flex-direction:column}
+.kr.kt .kcv{display:inline-block;transition:transform .2s;margin-right:.2rem}.kw.open .kr.kt .kcv{transform:rotate(-90deg)}
+.kw.open>.kr.kt{background:rgba(56,167,255,.12)}
+.ki{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s var(--ease)}
+.kw.open .ki{grid-template-rows:1fr}
+.ki>div{overflow:hidden;min-height:0;padding-right:1.4rem;border-right:2px solid rgba(56,167,255,.35);margin-right:.5rem}
+.kr.ind{background:rgba(255,255,255,.035)}.kr.ind .t{font-size:.76rem}
+.gsub{display:flex;justify-content:space-between;align-items:center;padding:.5rem 1.1rem;background:rgba(56,167,255,.09);border-top:1px solid var(--line2);font-size:.82rem;font-weight:800}
 .tag{font-size:.64rem;border:1px solid rgba(243,162,26,.45);color:var(--warn);border-radius:99px;padding:0 .5rem;white-space:nowrap}
 .tag.g{border-color:var(--line);color:var(--tx4)}
 
@@ -270,22 +278,32 @@ const nrm=s=>String(s).replace(/[‌\s]+/g,'').replace('توسعهمنابع','�
 const $=id=>document.getElementById(id);
 
 /* ---------- درخت داده ---------- */
-function mkKR(k,node){const kk=k.k||null;const raw=kk&&kk.p!=null?kk.p:null;const p=raw==null?null:Math.min(raw,100);
-  return {code:k.c,title:k.t,w:k.w||1,dn:k.dn,k:kk,kt:k.kt,p,raw,nd:!!kk&&p==null,node}}
-/* منطق هم‌سان با صفحه‌ی OKR: هدف = میانگین وزنی نتایج کلیدی؛ معاونت/مدیریت/سازمان = میانگین ساده‌ی اهداف (گردشده) */
-function wavg(ls){let s=0,w=0;ls.forEach(l=>{if(l.p!=null&&l.w>0){s+=l.p*l.w;w+=l.w}});return w?Math.round(s/w):null}
+/* گرد کردن هم‌سان با پایتون/کارنامه و صفحه‌ی OKR (نیم به نزدیک‌ترین زوج) */
+const pyr=x=>{const f=Math.floor(x),d=x-f;return d===0.5?(f%2===0?f:f+1):Math.round(x)};
+const IND={};
+function mkKR(k,node){const raw=k.p==null?null:k.p,p=raw==null?null:Math.min(raw,100);
+  const kr={code:k.c,title:k.t,w:k.w==null?1:k.w,p,raw,nd:k.ks.length>0&&p==null,node,ks:[]};
+  kr.ks=k.ks.map((x,i)=>{const ind=Object.assign({},x,{key:k.c+'|'+i,kr});IND[ind.key]=ind;return ind});
+  return kr}
+/* هدف = میانگین وزنی نتایج کلیدی (وزن KR) */
+function wavg(ls){let s=0,w=0;ls.forEach(l=>{if(l.p!=null&&l.w>0){s+=l.p*l.w;w+=l.w}});return w?pyr(s/w):null}
+/* میانگین وزنی اهداف یک مدیریت/سازمان و مدیریت‌های یک معاونت؛ اگر وزن همه ثبت نشده باشد میانگین ساده (مثل صفحه‌ی OKR) */
+function ownerRawOf(items){const useW=items.length>0&&items.every(x=>x.w!=null)&&items.reduce((s,x)=>s+x.w,0)>0;
+  let s=0,t=0;items.forEach(x=>{if(x.p==null)return;const wt=useW?x.w:1;s+=x.p*wt;t+=wt});return t?s/t:null}
+const rnd=r=>r==null?null:pyr(r);
 function avgR(a){a=a.filter(x=>x!=null);return a.length?Math.round(a.reduce((s,x)=>s+x,0)/a.length):null}
 const ROOT={id:'r',name:'شرکت سایپا یدک',lvl:0,ch:[],objs:[]};
-ROOT.objs=D.co.map(o=>{const ob={code:o.c,title:o.t,node:ROOT,krs:[]};ob.krs=o.k.map(k=>mkKR(k,ROOT));ob.p=wavg(ob.krs);return ob});
+ROOT.objs=D.co.map(o=>{const ob={code:o.c,title:o.t,w:o.w,node:ROOT,krs:[]};ob.krs=o.k.map(k=>mkKR(k,ROOT));ob.p=wavg(ob.krs);return ob});
 D.units.forEach((u,ui)=>{
   const un={id:'u'+ui,name:u.n,lvl:1,parent:ROOT,ch:[],ind:u.ind};
   u.g.forEach((g,gi)=>{
-    const gn={id:'u'+ui+'-g'+gi,name:g.n,lvl:2,parent:un,objs:[],own:gi===0&&/^اهداف/.test(g.n)};
-    g.o.forEach(o=>{const ob={code:o.c,title:o.t,pc:o.pc,node:gn,krs:[]};ob.krs=o.k.map(k=>mkKR(k,gn));ob.p=wavg(ob.krs);gn.objs.push(ob)});
-    gn.krs=gn.objs.flatMap(o=>o.krs);gn.p=avgR(gn.objs.map(o=>o.p));un.ch.push(gn)});
+    const gn={id:'u'+ui+'-g'+gi,name:g.n,lvl:2,parent:un,objs:[],w:g.w};
+    g.o.forEach(o=>{const ob={code:o.c,title:o.t,w:o.w,node:gn,krs:[]};ob.krs=o.k.map(k=>mkKR(k,gn));ob.p=wavg(ob.krs);gn.objs.push(ob)});
+    gn.krs=gn.objs.flatMap(o=>o.krs);gn.raw=ownerRawOf(gn.objs.map(o=>({p:o.p,w:o.w})));gn.p=rnd(gn.raw);un.ch.push(gn)});
   un.krs=un.ch.flatMap(g=>g.krs);
-  un.own=un.ch.find(g=>g.own);un.p=un.own?avgR(un.own.objs.map(o=>o.p)):null;ROOT.ch.push(un)});
-ROOT.krs=ROOT.ch.flatMap(u=>u.krs);ROOT.p=avgR(ROOT.objs.map(o=>o.p));
+  /* درصد معاونت = میانگین وزنی مدیریت‌های زیرمجموعه با وزن مدیریت (اهداف خود معاونت دیگر وجود ندارد) */
+  un.raw=ownerRawOf(un.ch.filter(g=>g.objs.length).map(g=>({p:g.raw,w:g.w})));un.p=rnd(un.raw);ROOT.ch.push(un)});
+ROOT.krs=ROOT.ch.flatMap(u=>u.krs);ROOT.p=rnd(ownerRawOf(ROOT.objs.map(o=>({p:o.p,w:o.w}))));
 (function cov(n){n.cov=n.krs&&n.krs.length?n.krs.filter(k=>k.p!=null).length/n.krs.length:0;(n.ch||[]).forEach(cov)})(ROOT);
 ROOT.cov=ROOT.objs.flatMap(o=>o.krs).filter(k=>k.p!=null).length/ROOT.objs.flatMap(o=>o.krs).length;
 const NODES={};(function idx(n){NODES[n.id]=n;(n.ch||[]).forEach(idx)})(ROOT);
@@ -297,7 +315,7 @@ const path=n=>{const a=[];while(n){a.unshift(n);n=n.parent}return a};
 function openD(kpi,kr){
   const p=kpi.p==null?null:cap(kpi.p),col=colOf(p);
   $('dT').innerHTML=`${esc(kpi.n)}<div style="margin-top:.3rem"><span class="chip"><bdi>${esc(kpi.c)}</bdi></span>${kr?`<span class="chip">${esc(path(kr.node).slice(1).map(x=>x.name).join(' › ')||'اهداف کلان شرکت')}</span>`:''}</div>`;
-  const tr=kpi.tr||[],pj=kpi.pj||[],dn=!!(kr&&kr.dn);
+  const tr=kpi.tr||[],pj=kpi.pj||[],dn=!!kpi.dn;
   const rat=m=>m&&m[0]&&m[1]!=null?(dn&&m[1]?m[0]/m[1]:m[1]/m[0])*100:null;
   const W=640,H=285,pl=50,pr=10,pt=46,pb=26,bw=(W-pl-pr)/12,ch=H-pt-pb;
   const mxv=Math.max(1e-9,...tr.map(m=>m?Math.max(m[0]||0,m[1]||0):0))*1.12,Y=v=>pt+ch-(v/mxv)*ch;
@@ -350,17 +368,24 @@ function spark(tr,dn){const mx=Math.max(1e-9,...tr.map(m=>m?Math.max(m[0]||0,m[1
     return `<rect x="${i*bw+bw*.18}" y="${H-a/mx*H}" width="${bw*.64}" height="${a/mx*H}" rx="1.5" fill="${c}" opacity=".85"/>${t?`<line x1="${i*bw+bw*.1}" x2="${i*bw+bw*.9}" y1="${H-t/mx*H}" y2="${H-t/mx*H}" stroke="#fff" stroke-opacity=".5" stroke-dasharray="2 2"/>`:''}`}).join('')}</svg>`}
 
 /* ---------- محتوای صفحه هر سطح ---------- */
-const objsOf=n=>n.lvl===0?ROOT.objs:n.lvl===1?(n.own?n.own.objs:[]):n.objs;
-const kidsOf=n=>n.lvl===0?ROOT.ch:n.lvl===1?n.ch.filter(g=>!g.own):[];
+const objsOf=n=>n.lvl===0?ROOT.objs:n.lvl===1?n.ch.flatMap(g=>g.objs):n.objs;
+const kidsOf=n=>n.lvl===0?ROOT.ch:n.lvl===1?n.ch:[];
 const LV=['سازمان','معاونت','مدیریت'];
-function krRow(k){const kk=k.k,col=colOf(k.p);
-  const tag=!kk?'<span class="tag">بدون شاخص</span>':k.nd?'<span class="tag g">عملکرد ثبت نشده</span>':'';
-  return `<${kk?'button':'div'} class="kr${kk?' cl':''}" ${kk?`data-kr="${esc(k.code)}"`:''} type="${kk?'button':''}">
+function indRow(x){const p=x.p==null?null:cap(x.p),col=colOf(p);
+  return `<button class="kr cl ind" type="button" data-ind="${esc(x.key)}">
+   <div class="t" title="${esc(x.n)}"><code><bdi>${esc(x.c)}</bdi></code>${esc(x.n)}${x.dn?' <span class="tag">↓ کمتر بهتر</span>':''}</div>
+   <div>${p==null?'<span class="tag g">عملکرد ثبت نشده</span>':`<div class="bar" style="height:.38rem"><i style="width:${p}%;background:${col}"></i></div>`}</div>
+   <div class="v">${x.a!=null?`<b>${fv(x.a)}</b> از ${fv(x.t)} <bdi>${esc(x.u||'')}</bdi>`:''}</div>
+   <div class="pp" style="color:${col}">${x.p==null?'—':pctT(x.p)}</div></button>`}
+function krRow(k){const col=colOf(k.p),has=k.ks.length>0;
+  const tag=!has?'<span class="tag">بدون شاخص</span>':k.nd?'<span class="tag g">عملکرد ثبت نشده</span>':'';
+  const head=`<${has?'button':'div'} class="kr${has?' cl kt':''}" ${has?'type="button"':''}>
    <div class="t" title="${esc(k.title)}"><code><bdi>${esc(k.code)}</bdi></code>${esc(k.title)}</div>
    <div>${k.p==null?tag:`<div class="bar" style="height:.38rem"><i style="width:${k.p}%;background:${col}"></i></div>`}</div>
-   <div class="v">${kk&&!k.nd?`<b>${fv(kk.a)}</b> از ${fv(kk.t)} <bdi>${esc(kk.u||'')}</bdi>`:''}</div>
-   <div class="pp" style="color:${col}">${k.p==null?'—':pctT(k.raw)}</div></${kk?'button':'div'}>`}
-function objRow(o,open,i){const c=cnts(o.krs),pc=o.pc?`<span class="pc">← <bdi>${esc(o.pc)}</bdi></span>`:'';
+   <div class="v">${has?`${fa(k.ks.length)} شاخص <span class="kcv">‹</span>`:''}</div>
+   <div class="pp" style="color:${col}">${k.p==null?'—':pctT(k.raw)}</div></${has?'button':'div'}>`;
+  return `<div class="kw">${head}${has?`<div class="ki"><div>${k.ks.map(indRow).join('')}</div></div>`:''}</div>`}
+function objRow(o,open,i){const c=cnts(o.krs),pc='';
   return `<div class="orow${open?' open':''}"><button class="oh" type="button" aria-expanded="${!!open}">
    ${ring(o.p,52,5)}
    <div class="ot"><div class="t"><em><bdi>${esc(o.code)}</bdi></em>${esc(o.title)}</div><small>${fa(o.krs.length)} نتیجه کلیدی · ${fa(o.krs.length-c.nd)} عملکرد ثبت‌شده</small>${pc}</div>
@@ -369,19 +394,25 @@ function objRow(o,open,i){const c=cnts(o.krs),pc=o.pc?`<span class="pc">← <bdi
 
 /* ---------- روند ماهانه و تغییرات ---------- */
 function ratM(m,dn){if(!m||!m[0]||m[0]<=0||m[1]==null)return null;if(dn){if(!m[1])return null;return cap(m[0]/m[1]*100)}return cap(m[1]/m[0]*100)}
-/* روند ماهانه با همان منطق گیج/OKR: درصد هر نتیجه‌ی کلیدی ← میانگین وزنی هدف ← میانگین ساده‌ی اهداف.
+/* روند ماهانه با همان منطق گیج/OKR: درصد هر شاخص ← میانگین وزنی KR (وزن شاخص) ← میانگین وزنی هدف (وزن KR) ← میانگین وزنی اهداف (وزن هدف) ← مدیریت‌ها (وزن مدیریت).
    ماه جاری = دقیقاً عدد گیج. ماه‌های قبل: آخرین ثبت ماهانه‌ی شاخص تا آن ماه؛ شاخص بدون سابقه، با مقدار فعلی ثابت. */
-const okrPct=(dn,m)=>{if(!m||m[0]==null||m[1]==null)return null;const t=m[0],a=m[1];let r;
-  if(dn){r=a<=0?150:t<=0?0:Math.max(0,Math.min(Math.round(t/a*100),150))}else{if(t===0)return null;r=Math.max(0,Math.min(Math.round(a/t*100),150))}
-  return Math.min(r,100)};
+const okrPctRaw=(dn,m)=>{if(!m||m[0]==null||m[1]==null)return null;const t=m[0],a=m[1];
+  if(dn){return a<=0?150:t<=0?0:Math.max(0,Math.min(Math.round(t/a*100),150))}else{if(t===0)return null;return Math.max(0,Math.min(Math.round(a/t*100),150))}};
 const hasPt=m=>m&&m[0]&&m[1]!=null;
 let _TL=null;function lastMonth(){if(_TL!=null)return _TL;let L=-1;const all=ROOT.objs.flatMap(o=>o.krs).concat(ROOT.krs||[]);
-  all.forEach(k=>{((k.k&&k.k.tr)||[]).forEach((m,i)=>{if(hasPt(m)&&i>L)L=i})});return _TL=L}
-function krPAt(k,i,L){if(i>=L)return k.p;if(!k.k)return null;const tr=k.k.tr;
-  if(!tr||!tr.some(hasPt))return k.p;
-  for(let j=i;j>=0;j--)if(hasPt(tr[j]))return okrPct(k.dn,tr[j]);return null}
-function trendOf(n){const L=lastMonth(),objs=objsOf(n);
-  return Array.from({length:12},(_,i)=>i>L?null:avgR(objs.map(o=>wavg(o.krs.map(k=>({w:k.w,p:krPAt(k,i,L)}))))))}
+  all.forEach(k=>k.ks.forEach(x=>{(x.tr||[]).forEach((m,i)=>{if(hasPt(m)&&i>L)L=i})}));return _TL=L}
+function indPAt(x,i,L){if(i>=L)return x.p;const tr=x.tr;if(!tr||!tr.some(hasPt))return x.p;
+  for(let j=i;j>=0;j--)if(hasPt(tr[j]))return okrPctRaw(x.dn,tr[j]);return null}
+function krPAt(k,i,L){if(i>=L)return k.p;if(!k.ks.length)return null;
+  let s=0,w=0;k.ks.forEach(x=>{const p=indPAt(x,i,L);if(p!=null&&x.w>0){s+=p*x.w;w+=x.w}});
+  return w?Math.min(pyr(s/w),100):null}
+const objAt=(o,i,L)=>wavg(o.krs.map(k=>({w:k.w,p:krPAt(k,i,L)})));
+const grpAt=(g,i,L)=>ownerRawOf(g.objs.map(o=>({p:objAt(o,i,L),w:o.w})));
+function trendOf(n){const L=lastMonth();
+  return Array.from({length:12},(_,i)=>{if(i>L)return null;
+    if(n.lvl===0)return rnd(ownerRawOf(ROOT.objs.map(o=>({p:objAt(o,i,L),w:o.w}))));
+    if(n.lvl===1)return rnd(ownerRawOf(n.ch.filter(g=>g.objs.length).map(g=>({p:grpAt(g,i,L),w:g.w}))));
+    return rnd(grpAt(n,i,L))})}
 function trendHTML(n){
   const T=trendOf(n),ix=T.map((v,i)=>v==null?-1:i).filter(i=>i>=0);
   if(ix.length<2)return `<div class="sec">روند ماهانه</div><div class="empty" style="padding:.8rem 0">برای نمایش روند، حداقل دو ماه عملکرد ثبت‌شده لازم است.</div>`;
@@ -401,14 +432,14 @@ function trendHTML(n){
    <svg class="trs" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="tg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#38a7ff" stop-opacity=".28"/><stop offset="1" stop-color="#38a7ff" stop-opacity="0"/></linearGradient></defs>
    ${g}<path class="ar" d="${area}" fill="url(#tg)"/><path class="ln" d="${path}" fill="none" stroke="#8fd0ff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>${dots}${lab}</svg></div>`}
 function changesOf(krs){const seen=new Set(),rows=[];
-  krs.forEach(k=>{if(!k.k||seen.has(k.k.c))return;seen.add(k.k.c);const id=[];(k.k.tr||[]).forEach((m,i)=>{const r=ratM(m,k.dn);if(r!=null)id.push([i,r])});
-    if(id.length<2)return;const a=id[id.length-2],b=id[id.length-1];rows.push({k,from:a[0],to:b[0],d:Math.round(b[1]-a[1])})});
+  krs.forEach(k=>k.ks.forEach(x=>{if(seen.has(x.c))return;seen.add(x.c);const id=[];(x.tr||[]).forEach((m,i)=>{const r=ratM(m,x.dn);if(r!=null)id.push([i,r])});
+    if(id.length<2)return;const a=id[id.length-2],b=id[id.length-1];rows.push({x,from:a[0],to:b[0],d:Math.round(b[1]-a[1])})}));
   const last=rows.length?Math.max(...rows.map(r=>r.to)):-1;return {rows:rows.filter(r=>r.to===last),last}}
 function changesHTML(krs){
   const {rows,last}=changesOf(krs);
   if(!rows.length)return `<div class="card chgc" style="--d:.12s"><div class="ch"><h2>تغییرات این ماه</h2><span>داده‌ی دو ماه متوالی ثبت نشده</span></div></div>`;
   const up=rows.filter(r=>r.d>0).sort((a,b)=>b.d-a.d).slice(0,3),dn=rows.filter(r=>r.d<0).sort((a,b)=>a.d-b.d).slice(0,3);
-  const row=(r,c)=>`<button class="chr" type="button" data-kr="${esc(r.k.code)}" title="${esc(r.k.k.n)} — ${MON[r.from]} ← ${MON[r.to]}"><span class="n">${esc(r.k.k.n)}</span><b style="color:${c}">${r.d>0?'▲':'▼'} ${fa(Math.abs(r.d))}<small>${MON[r.from].slice(0,3)}←${MON[r.to].slice(0,3)}</small></b></button>`;
+  const row=(r,c)=>`<button class="chr" type="button" data-ind="${esc(r.x.key)}" title="${esc(r.x.n)} — ${MON[r.from]} ← ${MON[r.to]}"><span class="n">${esc(r.x.n)}</span><b style="color:${c}">${r.d>0?'▲':'▼'} ${fa(Math.abs(r.d))}<small>${MON[r.from].slice(0,3)}←${MON[r.to].slice(0,3)}</small></b></button>`;
   const col=(t,cls,c,a)=>`<div><h3 class="${cls}">${t}</h3>${a.length?a.map(r=>row(r,c)).join(''):'<div class="chn">مورد قابل‌ذکری نیست</div>'}</div>`;
   return `<div class="card chgc" style="--d:.12s"><div class="ch"><h2>تغییرات ${MON[last]} نسبت به ثبت قبلی</h2><span>${fa(rows.length)} شاخص دارای مقایسه · برای جزئیات بزنید</span></div>
    <div class="chg">${col('▲ بیشترین بهبود','up','var(--ok)',up)}${col('▼ بیشترین افت','dn','var(--bad)',dn)}</div></div>`}
@@ -424,8 +455,9 @@ function pageHTML(n){
     <div class="mut" style="font-size:.64rem;text-align:center;margin-top:-.1rem">${fa(krs.length)} نتیجه کلیدی · ${fa(nd)} بدون عملکرد ثبت‌شده</div>
     ${trendHTML(n)}
     ${pjTxt?`<div class="pj">${pjTxt}</div>`:''}</div>`;
-  const objs=objsOf(n),oh=n.lvl===0?'اهداف کلان سازمان':n.lvl===1?'اهداف خود معاونت':'اهداف مدیریت';
-  const objCard=`<div class="card objc${n.lvl===0?' wide':''}" style="--d:.08s"><div class="ch"><h2>${oh}</h2><span>${fa(objs.length)} هدف · برای دیدن نتایج کلیدی روی هدف بزنید</span></div><div class="scr" id="objs">${objs.length?objs.map((o,i)=>objRow(o,false,i)).join(''):'<div class="empty">برای این واحد هدف مستقیمی ثبت نشده؛ مدیریت‌ها را ببینید.</div>'}</div></div>`;
+  const objs=objsOf(n),oh=n.lvl===0?'اهداف کلان سازمان':n.lvl===1?'اهداف مدیریت‌های این معاونت':'اهداف مدیریت';
+  const objList=n.lvl===1?n.ch.filter(g=>g.objs.length).map(g=>`<div class="gsub"><b>${esc(g.name)}</b><span style="color:${colOf(g.p)}">${g.p==null?'—':pctT(g.p)}</span></div>`+g.objs.map((o,i)=>objRow(o,false,i)).join('')).join(''):objs.map((o,i)=>objRow(o,false,i)).join('');
+  const objCard=`<div class="card objc${n.lvl===0?' wide':''}" style="--d:.08s"><div class="ch"><h2>${oh}</h2><span>${fa(objs.length)} هدف · برای دیدن نتایج کلیدی روی هدف بزنید</span></div><div class="scr" id="objs">${objs.length?objList:'<div class="empty">برای این واحد هدفی ثبت نشده است.</div>'}</div></div>`;
   const kids=kidsOf(n);let low;
   if(kids.length){
     low=`<div class="card kids" style="--d:.16s"><div class="ch"><h2>${n.lvl===0?'معاونت‌ها و واحدها':'مدیریت‌های زیرمجموعه'}</h2><span>${fa(kids.length)} واحد · برای ورود به جزئیات بزنید</span></div><div class="scr"><div class="kg">${kids.map((k,i)=>{const d=cnts(k.krs),tot=Math.max(1,k.krs.length);
@@ -434,8 +466,8 @@ function pageHTML(n){
        <div class="dist" title="در مسیر ${fa(d.c[0])} · نیازمند توجه ${fa(d.c[1])} · نیازمند اقدام ${fa(d.c[2])} · بدون عملکرد ثبت‌شده ${fa(d.nd)}">${[0,1,2].map(j=>d.c[j]?`<i style="flex:${d.c[j]};background:${SC[j]}"></i>`:'').join('')}${d.nd?`<i style="flex:${d.nd};background:rgba(255,255,255,.12)"></i>`:''}</div>
        <div class="ks"><span>${fa(k.krs.length)} نتیجه کلیدی</span><span class="go">ورود ›</span></div></button>`}).join('')}</div></div></div>`;
   }else{
-    const seen=new Set(),ks=krs.filter(k=>k.k&&!seen.has(k.k.c)&&seen.add(k.k.c));
-    low=`<div class="card kids" style="--d:.16s"><div class="ch"><h2>شاخص‌های مرتبط · روند ماهانه ۱۴۰۵</h2><span>${fa(ks.length)} شاخص · برای جزئیات بزنید</span></div><div class="scr">${ks.length?`<div class="sps">${ks.map((k,i)=>{const kk=k.k,col=colOf(k.p);return `<button class="sp" type="button" data-kr="${esc(k.code)}" style="--i:${i}"><div class="sn" title="${esc(kk.n)}">${esc(kk.n)}</div><div class="sv"><b style="color:${col}">${fv(kk.a)}</b><small>هدف ${fv(kk.t)} <bdi>${esc(kk.u||'')}</bdi></small></div>${kk.tr?spark(kk.tr,k.dn):''}</button>`}).join('')}</div>`:'<div class="empty">برای این واحد شاخص عملیاتی متصل ثبت نشده است.</div>'}</div></div>`}
+    const seen=new Set(),ks=krs.flatMap(k=>k.ks).filter(x=>!seen.has(x.c)&&seen.add(x.c));
+    low=`<div class="card kids" style="--d:.16s"><div class="ch"><h2>شاخص‌های مرتبط · روند ماهانه ۱۴۰۵</h2><span>${fa(ks.length)} شاخص · برای جزئیات بزنید</span></div><div class="scr">${ks.length?`<div class="sps">${ks.map((kk,i)=>{const col=colOf(kk.p==null?null:cap(kk.p));return `<button class="sp" type="button" data-ind="${esc(kk.key)}" style="--i:${i}"><div class="sn" title="${esc(kk.n)}">${esc(kk.n)}</div><div class="sv"><b style="color:${col}">${fv(kk.a)}</b><small>هدف ${fv(kk.t)} <bdi>${esc(kk.u||'')}</bdi></small></div>${kk.tr?spark(kk.tr,kk.dn):''}</button>`}).join('')}</div>`:'<div class="empty">برای این واحد شاخص عملیاتی متصل ثبت نشده است.</div>'}</div></div>`}
   return hero+objCard+(n.lvl>0?changesHTML(krs):'')+low}
 
 /* ---------- گام‌نما ---------- */
@@ -453,8 +485,8 @@ function count(root){root.querySelectorAll('.cnt').forEach(el=>{const v=+el.data
 function bind(pg){
   pg.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(NODES[b.dataset.go]));
   pg.querySelectorAll('.oh').forEach(b=>b.onclick=()=>{const r=b.parentElement,was=r.classList.contains('open');pg.querySelectorAll('.orow.open').forEach(x=>{x.classList.remove('open');x.firstElementChild.setAttribute('aria-expanded','false')});if(!was){r.classList.add('open');b.setAttribute('aria-expanded','true');setTimeout(()=>r.scrollIntoView({block:'nearest',behavior:'smooth'}),420)}});
-  const find=code=>{for(const k of cur.krs||ROOT.objs.flatMap(o=>o.krs))if(k.code===code)return k};
-  pg.querySelectorAll('[data-kr]').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=find(b.dataset.kr);if(k&&k.k)openD(k.k,k)});
+  pg.querySelectorAll('.kr.kt').forEach(b=>b.onclick=e=>{e.stopPropagation();const w=b.parentElement,was=w.classList.contains('open');w.closest('.kin').querySelectorAll('.kw.open').forEach(x=>x.classList.remove('open'));if(!was)w.classList.add('open')});
+  pg.querySelectorAll('[data-ind]').forEach(b=>b.onclick=e=>{e.stopPropagation();const x=IND[b.dataset.ind];if(x)openD(x,x.kr)});
 }
 function go(n,fromHash){
   if(n.lvl===2&&n.own===true)n=n.parent;
