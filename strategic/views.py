@@ -5912,7 +5912,7 @@ def _executive_dashboard_data():
         res = []
         for k in obj.key_results.prefetch_related("kpi_links__operational_kpi", "kpi_links__company_kpi").order_by("order", "code"):
             # p = درصد KR دقیقاً همان منطق صفحه‌ی OKR (میانگین وزنی شاخص‌ها)؛ ks = شاخص‌های KR
-            res.append(dict(c=k.code, t=_exec_fix(k.title), w=k.weight, p=k.pct,
+            res.append(dict(c=k.code, t=_exec_fix(k.display_title), w=k.weight, p=k.pct,
                             ks=[indicator(l) for l in k.links if l.kpi]))
         return res
 
@@ -6622,7 +6622,8 @@ def okr_page(request):
 
     def kr_json(kr):
         return {
-            "id": kr.pk, "c": kr.code, "t": kr.title,
+            "id": kr.pk, "c": kr.code, "t": kr.title, "d": kr.display_title,
+            "f": [kr.ft_w1, kr.ft_v1, kr.ft_w2, kr.ft_v2, kr.ft_unit],
             "ks": [link_json(l) for l in kr.links if l.kpi],
             "p": kr.pct, "w": kr.weight,
         }
@@ -6691,6 +6692,15 @@ def okr_save(request):
         except (TypeError, ValueError):
             return 100
 
+    def set_ft(kr, d):
+        """متن «از … به …» (فقط نمایشی) ته عنوان KR."""
+        f = d.get("ft")
+        if not isinstance(f, (list, tuple)) or len(f) != 5:
+            return
+        w1, v1, w2, v2, u = [str(x or "").strip() for x in f]
+        kr.ft_w1, kr.ft_v1, kr.ft_w2, kr.ft_v2, kr.ft_unit = w1[:30], v1[:60], w2[:30], v2[:60], u[:40]
+        kr.save(update_fields=["ft_w1", "ft_v1", "ft_w2", "ft_v2", "ft_unit"])
+
     def set_links(kr, kpis):
         """فهرست شاخص‌های KR را با فهرست تازه [{kid, w, lo}] جایگزین می‌کند."""
         from strategic.models import OKRKeyResultKPI
@@ -6718,6 +6728,7 @@ def okr_save(request):
         if "title" in d and str(d["title"]).strip():
             kr.title = str(d["title"]).strip()[:500]
         kr.save(update_fields=["weight", "title"])
+        set_ft(kr, d)
         if "kpis" in d:
             set_links(kr, d["kpis"])
     elif act == "kr_add":
@@ -6729,6 +6740,7 @@ def okr_save(request):
         kr = OKRKeyResult.objects.create(objective=o, code=f"{o.code}-K{n}", title=title[:500],
                                          weight=clean_w(d.get("weight", 100)), order=n)
         set_links(kr, d.get("kpis"))
+        set_ft(kr, d)
     elif act == "kr_delete":
         get_object_or_404(OKRKeyResult, pk=d.get("id")).delete()
     elif act == "link_weight":

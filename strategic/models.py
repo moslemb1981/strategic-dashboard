@@ -2282,6 +2282,12 @@ class OKRKeyResult(models.Model):
     lower_is_better = models.BooleanField(default=False, verbose_name="کمتر بهتر است (↓)")
     weight = models.PositiveSmallIntegerField(default=100, verbose_name="وزن")
     order = models.PositiveSmallIntegerField(default=0, verbose_name="ترتیب")
+    # متن «از ... به ...» که در انتهای عنوان نمایش داده می‌شود (فقط نمایشی؛ از اکسل وارد می‌شود)
+    ft_w1 = models.CharField(max_length=30, blank=True, default="", verbose_name="کلمه اول (پیش‌فرض: از)")
+    ft_v1 = models.CharField(max_length=60, blank=True, default="", verbose_name="مقدار اول")
+    ft_w2 = models.CharField(max_length=30, blank=True, default="", verbose_name="کلمه دوم (پیش‌فرض: به)")
+    ft_v2 = models.CharField(max_length=60, blank=True, default="", verbose_name="مقدار دوم")
+    ft_unit = models.CharField(max_length=40, blank=True, default="", verbose_name="واحد مقدار")
 
     class Meta:
         ordering = ["objective", "order", "id"]
@@ -2290,6 +2296,19 @@ class OKRKeyResult(models.Model):
 
     def __str__(self):
         return f"{self.code} — {self.title[:60]}"
+
+    @property
+    def display_title(self):
+        """عنوان + «از X به Y واحد». هر کلمه فقط وقتی می‌آید که مقدارش پر باشد؛ واحد یک‌بار در آخر."""
+        v1, v2 = (self.ft_v1 or "").strip(), (self.ft_v2 or "").strip()
+        parts = []
+        if v1:
+            parts += [(self.ft_w1 or "").strip() or "از", v1]
+        if v2:
+            parts += [(self.ft_w2 or "").strip() or "به", v2]
+        if parts and (self.ft_unit or "").strip():
+            parts.append(self.ft_unit.strip())
+        return (self.title + " " + " ".join(parts)).strip() if parts else self.title
 
     # ---- شاخص‌های KR (چندشاخصی). فیلدهای operational_kpi/company_kpi/lower_is_better
     # آینه‌ی «شاخص اول» هستند تا کارنامه، چاپ و ... مثل قبل کار کنند (sync_legacy).

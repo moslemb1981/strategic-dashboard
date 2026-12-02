@@ -48,7 +48,7 @@
         <td class="c {% if b.pct is None %}n{% elif b.pct >= 90 %}g{% elif b.pct >= 80 %}w{% else %}r{% endif %}">{% if b.pct is None %}—{% else %}{{ b.pct }}٪{% endif %}</td></tr>
       {% for x in b.krs %}
       {% if x.links %}
-      <tr class="kr"><td class="c">{{ x.kr.code }}</td><td colspan="5"><span class="tg k">KR-{{ forloop.counter }}</span>{{ x.kr.title }}</td><td class="c">{{ x.links|length }} شاخص</td>
+      <tr class="kr"><td class="c">{{ x.kr.code }}</td><td colspan="5"><span class="tg k">KR-{{ forloop.counter }}</span>{{ x.kr.display_title }}</td><td class="c">{{ x.links|length }} شاخص</td>
         <td class="c">{{ x.kr.weight }}</td>
         <td class="c {% if x.pct is None %}n{% elif x.pct >= 90 %}g{% elif x.pct >= 80 %}w{% else %}r{% endif %}">{% if x.pct is None %}بدون داده{% else %}{{ x.pct }}٪{% endif %}</td></tr>
         {% for y in x.links %}
@@ -57,7 +57,7 @@
           <td class="c {% if y.l.pct is None %}n{% elif y.l.pct >= 90 %}g{% elif y.l.pct >= 80 %}w{% else %}r{% endif %}">{% if y.l.pct is None %}بدون داده{% else %}{{ y.l.pct }}٪{% endif %}</td></tr>
         {% endfor %}
       {% else %}
-      <tr class="nk"><td class="c">{{ x.kr.code }}</td><td colspan="8"><span class="tg k">KR-{{ forloop.counter }}</span>{{ x.kr.title }} — <span class="r">شاخصی از فهرست سیستم انتخاب نشده است</span></td></tr>
+      <tr class="nk"><td class="c">{{ x.kr.code }}</td><td colspan="8"><span class="tg k">KR-{{ forloop.counter }}</span>{{ x.kr.display_title }} — <span class="r">شاخصی از فهرست سیستم انتخاب نشده است</span></td></tr>
       {% endif %}
       {% endfor %}
     {% endfor %}

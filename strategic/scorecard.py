@@ -166,7 +166,7 @@ def _kr_rows(krs):
         ls = [l for l in k.links if l.kpi]
         lshare = _shares([l.weight for l in ls])
         rows.append({
-            "idx": i, "code": k.code, "title": k.title, "weight": kw, "pct": k.pct, "cls": _cls(k.pct),
+            "idx": i, "code": k.code, "title": k.display_title, "weight": kw, "pct": k.pct, "cls": _cls(k.pct),
             "ks": [{
                 "code": l.kpi_code, "title": l.kpi_title, "unit": l.kpi.unit or "", "weight": lw, "lo": bool(l.lower_is_better),
                 "trend_id": l.operational_kpi_id or (l.company_kpi.source_operational_kpi_id if l.company_kpi_id else None),

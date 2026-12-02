@@ -111,6 +111,8 @@
   #okr-page .trb{font:inherit;border:1px solid var(--o-border);background:#fff;border-radius:5px;padding:0 4px;cursor:pointer;line-height:1.5;margin-inline-end:6px}
   #okr-page .trb:hover{border-color:var(--o-brand)}
   .o-trm{position:fixed;inset:0;z-index:300}.o-trm[hidden]{display:none}
+  #okr-page .ft-row{display:grid;grid-template-columns:.8fr 1fr .8fr 1fr 1.3fr;gap:6px;margin:0 0 4px;}
+  #okr-page .ft-row input{min-width:0;}
   #okr-page .kp-hint{font-size:10.5px;color:#777;line-height:1.7;margin:2px 0 8px;}
   #okr-page .o-md input[type=text],#okr-page .o-md input[type=number],#okr-page .o-md select,#okr-page .o-md textarea{width:100%;border:1px solid var(--o-border);border-radius:8px;padding:8px;font:inherit;font-size:12px;}
   #okr-page .o-md .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;}
@@ -218,10 +220,10 @@ function linkHtml(l){
 function krHtml(k,i){
  const ed=CAN?`<span class="o-act"><button class="o-tb" data-ekr="${k.id}">ویرایش</button><button class="o-tb d" data-dkr="${k.id}">حذف</button></span>`:'';
  const lbl='<span class="o-lbl kr">KR-'+(i+1)+'</span>';
- if(!k.ks.length) return `<div class="o-kr nk"><div>${lbl}${esc(k.t)}${ed}</div><div class="o-tag">شاخصی از فهرست سیستم انتخاب نشده است</div></div>`;
+ if(!k.ks.length) return `<div class="o-kr nk"><div>${lbl}${esc(k.d||k.t)}${ed}</div><div class="o-tag">شاخصی از فهرست سیستم انتخاب نشده است</div></div>`;
  const op=OPEN.has(k.id);
  const wcell=CAN?`<input class="o-wi" type="number" min="0" max="100" value="${k.w}" data-w="${k.id}" aria-label="وزن">`:fa(k.w);
- return `<div class="o-kr has ${op?'openk':''}" data-tg="${k.id}"><div>${lbl}${esc(k.t)}${ed}</div>
+ return `<div class="o-kr has ${op?'openk':''}" data-tg="${k.id}"><div>${lbl}${esc(k.d||k.t)}${ed}</div>
  <div class="o-nk">${fa(k.ks.length)} شاخص <i>▾</i></div>
  <div class="o-num"><span class="lab">وزن</span>${wcell}</div>${barHtml(k.p)}</div>`
  +(op?`<div class="o-links">${k.ks.map(linkHtml).join('')}</div>`:'');
@@ -301,17 +303,25 @@ function initKpiPicker(rows,onAdd){
  inp.addEventListener('blur',()=>list.classList.remove('open'));
  draw();
 }
+function ftText(f){const v1=(f[1]||'').trim(),v2=(f[3]||'').trim(),p=[];if(v1)p.push((f[0]||'').trim()||'از',v1);if(v2)p.push((f[2]||'').trim()||'به',v2);if(p.length&&(f[4]||'').trim())p.push(f[4].trim());return p.join(' ')}
 function krForm(title,k,onOk){
+ const ft=(k.f||['','','','','']).map(x=>x||'');
  const rows=(k.ks||[]).map(l=>({kid:l.kid,w:l.w,lo:l.lo}));
  modal(`<h3>${title}</h3><label>عنوان نتیجه کلیدی (KR)</label><input type="text" id="f_t" value="${esc(k.t||'')}">
+ <label>متن «از … به …» ته عنوان (اختیاری؛ فقط نمایشی)</label>
+ <div class="ft-row"><input type="text" id="f_w1" placeholder="از" value="${esc(ft[0])}"><input type="text" id="f_v1" placeholder="مقدار اول" value="${esc(ft[1])}"><input type="text" id="f_w2" placeholder="به" value="${esc(ft[2])}"><input type="text" id="f_v2" placeholder="مقدار دوم" value="${esc(ft[3])}"><input type="text" id="f_fu" placeholder="واحد (مثلاً درصد)" value="${esc(ft[4])}"></div>
+ <div class="kp-hint" id="f_pv"></div>
  <label>شاخص‌های سیستم (یک یا چند شاخص؛ برای هر شاخص وزن و جهت جدا تعیین کنید)</label>${kpiPicker()}
  <label>وزن این KR در هدف (۰ تا ۱۰۰)</label><input type="number" id="f_w" min="0" max="100" value="${k.w==null?100:k.w}">
  <div class="kp-hint">درصد تحقق KR = میانگین وزنی درصد تحقق شاخص‌هایش. «↓ کمتر بهتر» را فقط برای شاخصی تیک بزنید که عدد کمتر یعنی عملکرد بهتر (مثل نرخ برگشت یا زمان تأخیر)؛ درصد آن = هدف ÷ عملکرد حساب می‌شود، در حالت عادی عملکرد ÷ هدف.</div>
  <div class="row"><button class="cancel" id="f_c">انصراف</button><button class="go" id="f_ok">ذخیره</button></div>`);
+ const ftVals=()=>['f_w1','f_v1','f_w2','f_v2','f_fu'].map(i=>$(i).value);
+ const pv=()=>{const x=ftText(ftVals());$('f_pv').textContent=x?('نمایش در سیستم: '+($('f_t').value.trim()+' '+x).trim()):''};
+ ['f_t','f_w1','f_v1','f_w2','f_v2','f_fu'].forEach(i=>$(i).addEventListener('input',pv));pv();
  let lastAuto=null,dirty=false;$('f_t').addEventListener('input',()=>{dirty=true});
  initKpiPicker(rows,(kp,first)=>{const t=$('f_t'),nt=kpiTitleOnly(kp.t);if(first&&(!t.value.trim()||(!dirty&&t.value===lastAuto))){t.value=nt;lastAuto=nt;dirty=false}});
  $('f_c').onclick=closeM;
- $('f_ok').onclick=async()=>{if(await onOk({title:$('f_t').value,kpis:rows,weight:$('f_w').value}))reload()};
+ $('f_ok').onclick=async()=>{if(await onOk({title:$('f_t').value,kpis:rows,weight:$('f_w').value,ft:ftVals()}))reload()};
 }
 function objForm(title,o,onOk,lab){
  modal(`<h3>${title}</h3><label>${lab||'عنوان هدف'}</label><textarea id="f_t" rows="3">${esc(o.t||'')}</textarea><div class="row"><button class="cancel" id="f_c">انصراف</button><button class="go" id="f_ok">ذخیره</button></div>`);
@@ -350,9 +360,9 @@ $('card').addEventListener('click',async e=>{
  if(row&&!e.target.closest('button,input,a')){const id=+row.dataset.tg;if(OPEN.has(id))OPEN.clear();else{OPEN.clear();OPEN.add(id)}saveOpen();render();return}
  const tb=e.target.closest('[data-tr]');if(tb){$('trf').src=TR_URL.replace('999999',tb.dataset.tr);$('trm').hidden=false;return}
  const t=e.target.closest('button');if(!t)return;
- if(t.dataset.ekr){const k=findKr(t.dataset.ekr);krForm('ویرایش نتیجه کلیدی',k,d=>post({action:'kr_update',id:k.id,title:d.title,kpis:d.kpis,weight:d.weight}))}
+ if(t.dataset.ekr){const k=findKr(t.dataset.ekr);krForm('ویرایش نتیجه کلیدی',k,d=>post({action:'kr_update',id:k.id,title:d.title,kpis:d.kpis,weight:d.weight,ft:d.ft}))}
  else if(t.dataset.dkr){if(confirm('این نتیجه کلیدی حذف شود؟')&&await post({action:'kr_delete',id:+t.dataset.dkr}))reload()}
- else if(t.dataset.akr){const o=findObj(t.dataset.akr);krForm('نتیجه کلیدی جدید',{},d=>post({action:'kr_add',objective:o.id,title:d.title,kpis:d.kpis,weight:d.weight}))}
+ else if(t.dataset.akr){const o=findObj(t.dataset.akr);krForm('نتیجه کلیدی جدید',{},d=>post({action:'kr_add',objective:o.id,title:d.title,kpis:d.kpis,weight:d.weight,ft:d.ft}))}
  else if(t.dataset.eobj){const o=findObj(t.dataset.eobj);objForm('ویرایش هدف',o,v=>post({action:'obj_update',id:o.id,title:v}))}
  else if(t.dataset.dobj){if(confirm('این هدف با همه نتیجه‌های کلیدی‌اش حذف شود؟')&&await post({action:'obj_delete',id:+t.dataset.dobj}))reload()}
  else if(t.dataset.rnm){const mid=+t.dataset.rnm;let m=null;for(const x of D.units)for(const y of x.managements)if(y.id===mid)m=y;
